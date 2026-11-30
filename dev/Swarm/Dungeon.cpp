@@ -23,12 +23,30 @@ int Dungeon::getDifficulty() {
 void Dungeon::generateMap() {
 	std::cout << "Generating dungeon..." << "\n";
 	
+	for (int i = 0; i < mMap.size(); i++) {
+		for (int o = 0; o < mMap.at(i)->enemies.size(); o++) {
+			delete mMap.at(i)->enemies.at(o);
+			mMap.at(i)->enemies.at(o) = nullptr;
+		}
+
+
+		for (int o = 0; o < mMap.at(i)->rats.size(); o++) {
+			delete mMap.at(i)->rats.at(o);
+			mMap.at(i)->rats.at(o) = nullptr;
+		}
+
+
+		delete mMap.at(i);
+		mMap.at(i) = nullptr;
+	}
+
+	mMap.clear();
+
+	
 
 	for (int i = 0; i < 49; i++) {
 		mMap.push_back(new Room);
 	}
-
-	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
 	int starterRoom = rand() % 49;
 
@@ -39,37 +57,36 @@ void Dungeon::generateMap() {
 	int amountOfRooms = rand() % 25 + 10;
 
 	Room* iter = mMap.at(starterRoom);
+	int index = starterRoom;
 
 	std::vector<Room*> activeRooms;
 	activeRooms.push_back(iter);
+	int direction = rand() % 4;
 
 	for (int i = 0; i < amountOfRooms; i++) {
-		bool canGenerate = false;
-		int direction = rand() % 4;
+		bool canGenerateNorth = true;
+		bool canGenerateSouth = true;
+		bool canGenerateEast = true;
+		bool canGenerateWest = true;
 
 
-		while (canGenerate = false) {
-			canGenerate = true;
+			bool canGenerate = true;
 			if ((iter == mMap.at(0) || iter == mMap.at(1) || iter == mMap.at(2) || iter == mMap.at(3) || iter == mMap.at(4) || iter == mMap.at(5) || iter == mMap.at(6)) && direction == 0) {
-				canGenerate = false;
+				canGenerateNorth = false;
 			}
 			if ((iter == mMap.at(6) || iter == mMap.at(13) || iter == mMap.at(20) || iter == mMap.at(27) || iter == mMap.at(34) || iter == mMap.at(41) || iter == mMap.at(48)) && direction == 1) {
-				canGenerate = false;
+				canGenerateEast = false;
 			}
 			if ((iter == mMap.at(42) || iter == mMap.at(43) || iter == mMap.at(44) || iter == mMap.at(45) || iter == mMap.at(46) || iter == mMap.at(47) || iter == mMap.at(48)) && direction == 2) {
+				canGenerateSouth = false;
+			}
+			if ((iter == mMap.at(0) || iter == mMap.at(7) || iter == mMap.at(14) || iter == mMap.at(21) || iter == mMap.at(28) || iter == mMap.at(35) || iter == mMap.at(42)) && direction == 3) {
+				canGenerateWest = false;
+			}
+			
+			if (!canGenerateNorth && !canGenerateSouth && !canGenerateEast && !canGenerateWest) {
 				canGenerate = false;
 			}
-			if ((iter == mMap.at(0) || iter == mMap.at(7) || iter == mMap.at(14) || iter == mMap.at(21) || iter == mMap.at(28) || iter == mMap.at(35) || iter == mMap.at(42)) && direction == 0) {
-				canGenerate = false;
-			}
-
-			if (canGenerate == false) {
-				direction = rand() % 4;
-			}
-
-		}
-
-		int index;
 
 		for (int o = 0; o < 49; o++) {
 			if (iter == mMap.at(o)) {
@@ -78,11 +95,10 @@ void Dungeon::generateMap() {
 			}
 		}
 
-
 		if (canGenerate == true) {
 			canGenerate = false;
 
-			if (direction == 0) {
+			if (direction == 0 && canGenerateNorth) {
 				if (mMap.at(index - 7)->active == false) {
 					mMap.at(index - 7)->active = true;
 					activeRooms.push_back(mMap.at(index - 7));
@@ -90,7 +106,7 @@ void Dungeon::generateMap() {
 				}
 			}
 
-			if (direction == 1) {
+			else if (direction == 1 && canGenerateEast) {
 				if (mMap.at(index + 1)->active == false) {
 					mMap.at(index + 1)->active = true;
 					activeRooms.push_back(mMap.at(index + 1));
@@ -98,7 +114,7 @@ void Dungeon::generateMap() {
 				}
 			}
 
-			if (direction == 2) {
+			else if (direction == 2 && canGenerateSouth) {
 				if (mMap.at(index + 7)->active == false) {
 					mMap.at(index + 7)->active = true;
 					activeRooms.push_back(mMap.at(index + 7));
@@ -106,7 +122,7 @@ void Dungeon::generateMap() {
 				}
 			}
 
-			if (direction == 3) {
+			else if (direction == 3 && canGenerateWest) {
 				if (mMap.at(index - 1)->active == false) {
 					mMap.at(index - 1)->active = true;
 					activeRooms.push_back(mMap.at(index - 1));
@@ -121,6 +137,7 @@ void Dungeon::generateMap() {
 
 		int iterindex = rand() % activeRooms.size();
 		iter = activeRooms.at(iterindex);
+		direction = rand() % 4;
 	}
 };
 

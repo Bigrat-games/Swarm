@@ -14,16 +14,13 @@ void Homebase::generateDungeon() {
 };
 
 void Homebase::nextFloor() {
-	std::vector<Rat*> ratHolder = mCurrDungeon->getParty();
+	std::vector<Rat*> ratHolder;
 	std::string typeHolder = mCurrDungeon->getType();
 	int difficultyHolder = mCurrDungeon->getDifficulty() + 1;
-
-	mCurrDungeon->Destructor();
-
-	delete mCurrDungeon;
-	mCurrDungeon = nullptr;
+	for (int i=0; i < mCurrDungeon->getParty().size(); i++)
 
 	mCurrDungeon = new Dungeon(ratHolder, typeHolder, difficultyHolder);
+	mCurrDungeon->generateMap();
 
 	mCurrDungeon->displayMap();
 }

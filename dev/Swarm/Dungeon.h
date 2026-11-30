@@ -5,6 +5,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <iostream>
+#include <random>
 
 
 struct Room {
@@ -12,7 +13,7 @@ struct Room {
 	std::vector<Rat*> rats;
 	bool active = false;
 	bool entered = false;
-	bool currRoom;
+	bool currRoom = false;
 };
 
 class Dungeon
@@ -31,7 +32,9 @@ class Dungeon
 public:
 
 	Dungeon(std::vector<Rat*> party, std::string type, int difficulty) {
-		mParty = party;
+		for (int i = 0; i < party.size(); i++) {
+			mParty.push_back(party.at(i));
+		}
 		mType = type;
 		mDifficulty = difficulty;
 		generateMap();
@@ -43,13 +46,13 @@ public:
 				delete mMap.at(i)->enemies.at(o);
 				mMap.at(i)->enemies.at(o) = nullptr;
 			}
-			mMap.at(i)->enemies.clear();
+			
 
 			for (int o = 0; o < mMap.at(i)->rats.size(); o++) {
 				delete mMap.at(i)->rats.at(o);
 				mMap.at(i)->rats.at(o) = nullptr;
 			}
-			mMap.at(i)->rats.clear();
+			
 
 			delete mMap.at(i);
 			mMap.at(i) = nullptr;
@@ -57,12 +60,13 @@ public:
 
 		mMap.clear();
 
-		for (int i = 0; i < mParty.size(); i++) {
-			delete mParty.at(i);
-			mParty.at(i) = nullptr;
+		for (int l = 0; l < mParty.size(); l++) {
+			delete mParty.at(l);
+			mParty.at(l) = nullptr;
 		}
 
 		mParty.clear();
+
 	}
 
 	Dungeon& operator=(Dungeon oldDungeon) {
