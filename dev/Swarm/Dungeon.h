@@ -4,6 +4,7 @@
 #include <vector>
 #include <ctime>
 #include <cstdlib>
+#include <iostream>
 
 
 struct Room {
@@ -30,13 +31,49 @@ class Dungeon
 public:
 
 	Dungeon(std::vector<Rat*> party, std::string type, int difficulty) {
-		for (int i = 0; i < 49; i++) {
-			mMap.push_back(new Room);
-		}
 		mParty = party;
 		mType = type;
 		mDifficulty = difficulty;
 		generateMap();
+	}
+
+	void Destructor() {
+		for (int i = 0; i < mMap.size(); i++) {
+			for (int o = 0; o < mMap.at(i)->enemies.size(); o++) {
+				delete mMap.at(i)->enemies.at(o);
+				mMap.at(i)->enemies.at(o) = nullptr;
+			}
+			mMap.at(i)->enemies.clear();
+
+			for (int o = 0; o < mMap.at(i)->rats.size(); o++) {
+				delete mMap.at(i)->rats.at(o);
+				mMap.at(i)->rats.at(o) = nullptr;
+			}
+			mMap.at(i)->rats.clear();
+
+			delete mMap.at(i);
+			mMap.at(i) = nullptr;
+		}
+
+		mMap.clear();
+
+		for (int i = 0; i < mParty.size(); i++) {
+			delete mParty.at(i);
+			mParty.at(i) = nullptr;
+		}
+
+		mParty.clear();
+	}
+
+	Dungeon& operator=(Dungeon oldDungeon) {
+		for (int i = 0; i < oldDungeon.getParty().size(); i++) {
+			mParty.push_back(oldDungeon.getParty().at(i));
+		}
+		mType = oldDungeon.getType();
+		mDifficulty = oldDungeon.getDifficulty();
+		for (int i = 0; i < oldDungeon.getMap().size(); i++) {
+			mMap.push_back(oldDungeon.getMap().at(i));
+		}
 	}
 
 	void generateMap();
@@ -51,7 +88,7 @@ public:
 
 	void setParty(std::vector<Rat*> party);
 
-
+	void displayMap();
 
 };
 

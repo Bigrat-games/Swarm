@@ -1,9 +1,16 @@
 
-
+#include "Homebase.h"
 #include <iostream>
 
 int main()
 {
-    std::cout << "Hello World!\n";
+    Homebase thegame;
+
+    thegame.generateDungeon();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
 }
 

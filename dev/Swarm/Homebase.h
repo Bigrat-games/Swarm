@@ -5,6 +5,7 @@ class Homebase
 	int mFood;
 	int mMoney;
 	std::vector<Rat*> mRats;
+	Dungeon* mCurrDungeon;
 
 public:
 
@@ -20,5 +21,8 @@ public:
 
 	void addMoney(int money);
 
+	void generateDungeon();
+
+	void nextFloor();
 };
 

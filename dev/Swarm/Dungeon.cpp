@@ -21,11 +21,19 @@ int Dungeon::getDifficulty() {
 };
 
 void Dungeon::generateMap() {
+	std::cout << "Generating dungeon..." << "\n";
+	
+
+	for (int i = 0; i < 49; i++) {
+		mMap.push_back(new Room);
+	}
+
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
 	int starterRoom = rand() % 49;
 
 	mMap.at(starterRoom)->active = true;
+	mMap.at(starterRoom)->currRoom = true;
 	mMap.at(starterRoom)->rats = mParty;
 
 	int amountOfRooms = rand() % 25 + 10;
@@ -113,5 +121,27 @@ void Dungeon::generateMap() {
 
 		int iterindex = rand() % activeRooms.size();
 		iter = activeRooms.at(iterindex);
+	}
+};
+
+void Dungeon::displayMap() {
+	int index = 0;
+	for (int i = 0; i < 7; i++) {
+		std::cout << "\t";
+		for (int o = 0; o < 7; o++) {
+			std::cout << "[  ";
+			if (mMap.at(index)->currRoom == true) {
+				std::cout << "X";
+			}
+			else if (mMap.at(index)->active == true) {
+				std::cout << "*";
+			}
+			else {
+				std::cout << " ";
+			}
+			std::cout << "  ]";
+			index++;
+		}
+		std::cout << "\n";
 	}
 };
