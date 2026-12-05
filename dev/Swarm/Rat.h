@@ -18,6 +18,16 @@ enum Loot {
 	DRUMSTICK,
 	DOGMEAT,
 	WOLFMEAT,
+	WOLFTOOTH,
+	EAGLEFEATHER,
+	DOGTOOTH,
+	BEETLESHELL,
+	CROWN,
+	SILVERFISHCARCASS,
+	CENTIPEDESHELL,
+	CRICKETCARCASS,
+	BEETLEHORN,
+	MOLENOSE,
 	MINNOW,
 	SALMON,
 };
@@ -39,6 +49,7 @@ public:
 		mRanged = ranged;
 		mSpecialization = specialization;
 		mSpeed = speed;
+		mLoot = NONE;
 	}
 
 	int getSpeed();

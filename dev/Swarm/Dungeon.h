@@ -14,6 +14,8 @@ struct Room {
 	bool active = false;
 	bool entered = false;
 	bool currRoom = false;
+	bool bossRoom = false;
+	std::vector<Loot> lootVec;
 };
 
 class Dungeon
@@ -93,6 +95,8 @@ public:
 	void setParty(std::vector<Rat*> party);
 
 	void displayMap();
+
+	int inputCheck(int num);
 
 };
 
