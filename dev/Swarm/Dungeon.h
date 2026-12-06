@@ -96,7 +96,7 @@ public:
 
 	void displayMap();
 
-	int inputCheck(int num);
+	
 
 };
 

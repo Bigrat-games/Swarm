@@ -1,15 +1,20 @@
 #pragma once
 #include "Dungeon.h"
+#include <cstdlib>
 class Homebase
 {
 	int mFood;
 	int mMoney;
 	std::vector<Rat*> mRats;
 	Dungeon* mCurrDungeon;
-	int mWarriorTrain;
-	int mArcherTrain;
-	int mFlamethrowerTrain;
-	int mShieldbearerTrain;
+	int mWarriorTrainCost;
+	int mArcherTrainCost;
+	int mFlamethrowerTrainCost;
+	int mShieldbearerTrainCost;
+	int mWarriorLevel;
+	int mArcherLevel;
+	int mFlamethrowerLevel;
+	int mShieldbearerLevel;
 	bool gameEnd;
 
 public:
@@ -21,10 +26,15 @@ public:
 			mRats.push_back(new Rat());
 		}
 		mCurrDungeon = new Dungeon(mRats, "NULL", 0);
-		mWarriorTrain = 5;
-		mArcherTrain = 5;
-		mFlamethrowerTrain = 5;
-		mShieldbearerTrain = 5;
+		mWarriorTrainCost = 5;
+		mArcherTrainCost = 5;
+		mFlamethrowerTrainCost = 5;
+		mShieldbearerTrainCost = 5;
+		mWarriorLevel = 1;
+		mArcherLevel = 1;
+		mFlamethrowerLevel = 1;
+		mShieldbearerLevel = 1;
+
 		gameEnd = false;
 	}
 
@@ -49,5 +59,17 @@ public:
 	void TrainRats();
 
 	bool getEnd();
+
+	int inputCheck(int num);
+
+	void ageUp();
+
+	void eat();
+
+	void Heal();
+
+	void CountRats();
+
+
 };
 

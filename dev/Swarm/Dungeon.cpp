@@ -141,7 +141,7 @@ void Dungeon::generateMap() {
 	}
 
 	while (iter == mMap.at(starterRoom)) {
-		iter == mMap.at(rand() % mMap.size());
+		iter = mMap.at(rand() % mMap.size());
 	}
 
 	iter->bossRoom = true;
@@ -172,42 +172,3 @@ void Dungeon::displayMap() {
 		std::cout << "\n";
 	}
 };
-
-int Dungeon::inputCheck(int num) {
-	std::cout << "Make your choice: ";
-
-	std::string input;
-
-	std::cin >> input;
-	size_t intSize;
-	while (true) {
-		try {
-			
-			int choice = std::stoi(input, &intSize);
-
-			if (intSize != input.length()) {
-				throw std::invalid_argument("Improper characters");
-				return false;
-			}
-
-			if (choice <= 0 || choice > num) {
-				throw std::out_of_range("Choice was out of range");
-			}
-
-			return choice;
-
-		}
-
-		catch (const std::invalid_argument&) {
-			std::cout << "Invalid input. Please enter an integer.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
-		}
-
-		catch (const std::out_of_range&) {
-			std::cout << "Invalid integer. Please consult your options.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
-		}
-	}
-}

@@ -20,7 +20,6 @@ enum Loot {
 	WOLFMEAT,
 	WOLFTOOTH,
 	EAGLEFEATHER,
-	DOGTOOTH,
 	BEETLESHELL,
 	CROWN,
 	SILVERFISHCARCASS,
@@ -40,21 +39,33 @@ class Rat
 	std::string mSpecialization;
 	int mSpeed;
 	Loot mLoot;
+	bool pregnant;
+	bool baby;
+	int pregTimer;
+	int babyTimer;
 
 public:
 
-	Rat(int health = 5, int damage = 3, bool ranged = false, std::string specialization = "None", int speed = 4) {
+	Rat(int health = 5, int damage = 3, bool ranged = false, std::string specialization = "None", int speed = 4, bool preggers = false, bool bab = false, int babytimer = 0) {
 		mHealth = health;
 		mDamage = damage;
 		mRanged = ranged;
 		mSpecialization = specialization;
 		mSpeed = speed;
 		mLoot = NONE;
-	}
+		pregnant = preggers;
+		baby = bab;
+		pregTimer = 0;
+		babyTimer = babytimer;
+	};
 
 	int getSpeed();
 
+	void growUp();
+
 	int getHealth();
+
+	void setHealth(int heal);
 
 	int getDamage();
 
@@ -64,5 +75,14 @@ public:
 
 	Loot getLoot();
 
+	void gestate();
+
+	void newBorn();
+
+	void preggers();
+
+	bool getPreg();
+
+	bool getBaby();
 };
 
