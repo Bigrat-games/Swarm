@@ -30,12 +30,6 @@ void Dungeon::generateMap() {
 		}
 
 
-		for (int o = 0; o < mMap.at(i)->rats.size(); o++) {
-			delete mMap.at(i)->rats.at(o);
-			mMap.at(i)->rats.at(o) = nullptr;
-		}
-
-
 		delete mMap.at(i);
 		mMap.at(i) = nullptr;
 	}
@@ -52,7 +46,6 @@ void Dungeon::generateMap() {
 
 	mMap.at(starterRoom)->active = true;
 	mMap.at(starterRoom)->currRoom = true;
-	mMap.at(starterRoom)->rats = mParty;
 
 	int amountOfRooms = rand() % 26 + 10;
 
@@ -171,4 +164,216 @@ void Dungeon::displayMap() {
 		}
 		std::cout << "\n";
 	}
+};
+
+bool Dungeon::NavigateDungeon() {
+
+	bool exitDungeon = false;
+
+	Room* iter = mMap.at(0);
+	int index = 0;
+	for (int i = 0; i < mMap.size(); i++) {
+		if (mMap.at(i)->currRoom) {
+			iter = mMap.at(i);
+			index = i;
+			break;
+		}
+	}
+
+	bool canMoveNorth = true;
+	bool canMoveSouth = true;
+	bool canMoveEast = true;
+	bool canMoveWest = true;
+
+	if ((iter == mMap.at(0) || iter == mMap.at(1) || iter == mMap.at(2) || iter == mMap.at(3) || iter == mMap.at(4) || iter == mMap.at(5) || iter == mMap.at(6))) {
+		canMoveNorth = false;
+	}
+	if ((iter == mMap.at(6) || iter == mMap.at(13) || iter == mMap.at(20) || iter == mMap.at(27) || iter == mMap.at(34) || iter == mMap.at(41) || iter == mMap.at(48))) {
+		canMoveEast = false;
+	}
+	if ((iter == mMap.at(42) || iter == mMap.at(43) || iter == mMap.at(44) || iter == mMap.at(45) || iter == mMap.at(46) || iter == mMap.at(47) || iter == mMap.at(48))) {
+		canMoveSouth = false;
+	}
+	if ((iter == mMap.at(0) || iter == mMap.at(7) || iter == mMap.at(14) || iter == mMap.at(21) || iter == mMap.at(28) || iter == mMap.at(35) || iter == mMap.at(42))) {
+		canMoveWest = false;
+	}
+
+
+	if (canMoveNorth == true) {
+		if (mMap.at(index - 7)->active == false) {
+			canMoveNorth = false;
+		}
+	}
+	if (canMoveEast == true) {
+		if (mMap.at(index + 1)->active == false) {
+			canMoveEast = false;
+		}
+	}
+	if (canMoveSouth == true) {
+		if (mMap.at(index + 7)->active == false) {
+			canMoveSouth = false;
+		}
+	}
+	if (canMoveWest == true) {
+		if (mMap.at(index - 1)->active == false) {
+			canMoveWest = false;
+		}
+	}
+
+
+	char input;
+
+	if (canMoveNorth) {
+		std::cout << "Enter w to move north.\n";
+	}
+	else {
+		std::cout << "Nothing to the north\n";
+	}
+	if (canMoveEast) {
+		std::cout << "Enter d to move east.\n";
+	}
+	else {
+		std::cout << "Nothing to the east\n";
+	}
+	if (canMoveSouth) {
+		std::cout << "Enter s to move south.\n";
+	}
+	else {
+		std::cout << "Nothing to the south\n";
+	}
+	if (canMoveWest) {
+		std::cout << "Enter a to move west.\n";
+	}
+	else {
+		std::cout << "Nothing to the west\n";
+	}
+
+	std::cout << "Enter e to flee the dungeon.\n";
+
+	if (iter->bossRoom) {
+		std::cout << "Enter B to delve deeper into the dungeon.\n";
+	}
+
+	std::cin >> input;
+
+	bool validInput = false;
+
+	while (validInput == false) {
+		if (input == 'w' || input == 'W') {
+			if (canMoveNorth) {
+				validInput = true;
+				iter->currRoom = false;
+				iter = mMap.at(index - 7);
+				iter->currRoom = true;
+				iter->entered = true;
+				
+			}
+			else {
+				std::cout << "Can't move north!\n";
+				std::cin >> input;
+			}
+		}
+		else if (input == 'd' || input == 'D') {
+			if (canMoveEast) {
+				validInput = true;
+				iter->currRoom = false;
+				iter = mMap.at(index + 1);
+				iter->currRoom = true;
+				iter->entered = true;
+				
+			}
+			else {
+				std::cout << "Can't move east!\n";
+				std::cin >> input;
+			}
+
+		}
+		else if (input == 's' || input == 'S') {
+			if (canMoveSouth) {
+				validInput = true;
+				iter->currRoom = false;
+				iter = mMap.at(index + 7);
+				iter->currRoom = true;
+				iter->entered = true;
+				
+			}
+			else {
+				std::cout << "Can't move south!\n";
+				std::cin >> input;
+			}
+		}
+		else if (input == 'a' || input == 'A') {
+			if (canMoveWest) {
+				validInput = true;
+				iter->currRoom = false;
+				iter = mMap.at(index - 1);
+				iter->currRoom = true;
+				iter->entered = true;
+				
+			}
+			else {
+				std::cout << "Can't move West!\n";
+				std::cin >> input;
+			}
+		}
+
+		else if (input == 'b' || input == 'B') {
+			if (iter->bossRoom) {
+				mDifficulty++;
+				generateMap();
+				validInput = true;
+				
+			}
+			else {
+				std::cout << "This is not the boss room!\n";
+				std::cin >> input;
+			}
+		}
+
+		else if (input == 'e' || input == 'E') {
+			exitDungeon = true;
+			validInput = true;
+		}
+
+		else {
+			std::cout << "Invalid input!\n";
+			std::cin >> input;
+		}
+	}
+
+	return exitDungeon;
+};
+
+void Dungeon::RunDungeon() {
+	bool exit = false;
+
+	Room* currentRoom = mMap.at(0);
+
+	while (exit == false) {
+		for (int i = 0; i < mMap.size(); i++) {
+			if (mMap.at(i)->currRoom) {
+				currentRoom = mMap.at(i);
+			}
+		}
+		displayMap();
+		if (currentRoom->enemies.size() > 0) {
+			Combat(currentRoom);
+			if (mParty.size() == 0) {
+				exit = true;
+				collectedLoot.clear();
+			}
+		};
+
+		exit = NavigateDungeon();
+		
+
+	}
+}
+
+void Dungeon::Combat(Room* room) {
+
+};
+
+void Dungeon::LootRoom(Room* room) {
+
 };

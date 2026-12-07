@@ -69,7 +69,7 @@ void Rat::TrainArcher(int level) {
 void Rat::TrainFlamethrower(int level) {
 	mSpecialization = "Flamethrower";
 	mHealth = 7 * level;
-	mDamage = 4 * level;
+	mDamage = 3 * level;
 	mRanged = true;
 };
 
@@ -82,5 +82,5 @@ void Rat::TrainWarrior(int level) {
 void Rat::TrainShieldbearer(int level) {
 	mSpecialization = "Shieldbearer";
 	mHealth = 20 * level;
-	mDamage = 0 * level;
+	mDamage = 1 * level;
 };

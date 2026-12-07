@@ -40,7 +40,6 @@ enum Loot {
 
 struct Room {
 	std::vector<Enemy*> enemies;
-	std::vector<Rat*> rats;
 	bool active = false;
 	bool entered = false;
 	bool currRoom = false;
@@ -80,13 +79,6 @@ public:
 				delete mMap.at(i)->enemies.at(o);
 				mMap.at(i)->enemies.at(o) = nullptr;
 			}
-			
-
-			for (int o = 0; o < mMap.at(i)->rats.size(); o++) {
-				delete mMap.at(i)->rats.at(o);
-				mMap.at(i)->rats.at(o) = nullptr;
-			}
-			
 
 			delete mMap.at(i);
 			mMap.at(i) = nullptr;
@@ -128,7 +120,12 @@ public:
 
 	void displayMap();
 
-	
+	bool NavigateDungeon();
 
+	void RunDungeon();
+
+	void Combat(Room* room);
+
+	void LootRoom(Room* room);
 };
 

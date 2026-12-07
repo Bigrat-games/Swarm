@@ -159,7 +159,7 @@ void Homebase::SaveAndExit() {
 };
 
 void Homebase::EnterDungeon() {
-	return;
+	mCurrDungeon->RunDungeon();
 };
 
 void Homebase::Shop() {
