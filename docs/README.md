@@ -8,12 +8,17 @@ In this class you may be asked to work on documentation that can be stored in th
 
 
 
+So far this week I have been pulling 12 hour shifts so I have not had much time. Despite that, I got my github set up and few issues noted. The first thing I am going to work on is the initial classes which will be the dungeon, the rats, and the enemies. The rats are going to be the player's army which will go into the dungeon and fight the various monsters that I am going to program most likely in week 2 or maybe later this week. This week, as well as the rest of the course, I will be focusing on my time management, as this is something I struggled with the first time around in this class. So far, I have found github and the project board to be a very helpful tool in organizing my work. However, I have multiple repositories so getting issues to appear in the proper repository project is rather annoying.
+
+
+So far this week I have the classes built and the dungeon generation complete but not debugged. The dungeon generation was challenging because I had to make sure the rooms did not generate outside of the dungeon which is a 7x7 grid made out of a vector of size 49. The next thing I am going to be working on is the display dungeon function which will be essential to both debugging the generate function as well as the game itself. Over this last week, I have been practicing my use of pointers. I gave iterators a shot with my vector in the generate dungeon class but that vector already is a vector of pointers so creating pointers of pointers just seemed to complicate things especially when it comes time to make the destructors. As long as I can get the generate dungeon function debugged either sunday or monday i should be good to start generating the rat armies and the enemies.
 
 
 
+This week I completed and debugged the dungeon generation. The dungeons now generate a starting room in a random location and randomly select an adjacent room to start the generation. From that point, the dungeon does a loop to pick adjacent rooms from already generated rooms to flush out the dungeon. I got the display dungeon function to show the rooms and everything seems to be working on that front! However, I am running into some access violations in the destructor for the dungeon class that I can't seem to figure out. Something to worry about in week 4. This week, I want to add the menus in both the homebase class as well as the dungeons to navigate the game. I will start by adding a helper function to automatically check for improper inputs in the menus. Then I will add the functions needed to actually navigate the dungeons and the home base.
 
 
-
+This week I got the menu for the homebase class done along with a helper function to verify inputs. So far the helper function only works a single time for non integer characters before causing a crash so it needs some work. Dungeon generation is done however, so all there is to do is to add the base management functions and the enemies to the dungeon. The enemies will be varied so coding all of them will take some time but week 3 is looking pretty straightforward!
 
 
 

@@ -54,7 +54,7 @@ void Dungeon::generateMap() {
 	mMap.at(starterRoom)->currRoom = true;
 	mMap.at(starterRoom)->rats = mParty;
 
-	int amountOfRooms = rand() % 25 + 10;
+	int amountOfRooms = rand() % 26 + 10;
 
 	Room* iter = mMap.at(starterRoom);
 	int index = starterRoom;
@@ -139,6 +139,13 @@ void Dungeon::generateMap() {
 		iter = activeRooms.at(iterindex);
 		direction = rand() % 4;
 	}
+
+	while (iter == mMap.at(starterRoom)) {
+		iter = mMap.at(rand() % mMap.size());
+	}
+
+	iter->bossRoom = true;
+
 };
 
 void Dungeon::displayMap() {
@@ -149,6 +156,9 @@ void Dungeon::displayMap() {
 			std::cout << "[  ";
 			if (mMap.at(index)->currRoom == true) {
 				std::cout << "X";
+			}
+			else if (mMap.at(index)->bossRoom == true) {
+				std::cout << "B";
 			}
 			else if (mMap.at(index)->active == true) {
 				std::cout << "*";

@@ -4,6 +4,10 @@ int Rat::getHealth() {
 	return mHealth;
 };
 
+void Rat::setHealth(int heal) {
+	mHealth = heal;
+}
+
 int Rat::getDamage() {
 	return mDamage;
 };
@@ -16,10 +20,67 @@ std::string Rat::getSpecialization() {
 	return mSpecialization;
 };
 
-int Rat::getSpeed() {
-	return mSpeed;
+void Rat::growUp() {
+	babyTimer--;
+	if (babyTimer == 0) {
+		baby = false;
+	}
+}
+
+void Rat::gestate() {
+	pregTimer--;
+	if (pregTimer == 0) {
+		pregnant = false;
+	}
+}
+
+void Rat::newBorn() {
+	baby = true;
+	babyTimer = 2;
+}
+
+void Rat::preggers() {
+	pregnant = true;
+	pregTimer = 2;
+}
+
+bool Rat::getPreg() {
+	return pregnant;
 };
 
-Loot Rat::getLoot() {
-	return mLoot;
+bool Rat::getBaby() {
+	return baby;
+};
+
+void Rat::Levelup(std::string spec, int level) {
+	if (spec == mSpecialization) {
+		mHealth = mHealth * level;
+		mDamage = mDamage * level;
+	}
+};
+
+void Rat::TrainArcher(int level) {
+	mSpecialization = "Archer";
+	mHealth = 5 * level;
+	mDamage = 7 * level;
+	mRanged = true;
+};
+
+void Rat::TrainFlamethrower(int level) {
+	mSpecialization = "Flamethrower";
+	mHealth = 7 * level;
+	mDamage = 4 * level;
+	mRanged = true;
+};
+
+void Rat::TrainWarrior(int level) {
+	mSpecialization = "Warrior";
+	mHealth = 10 * level;
+	mDamage = 15 * level;
+};
+
+void Rat::TrainShieldbearer(int level) {
+	mSpecialization = "Shieldbearer";
+	mHealth = 20 * level;
+	mDamage = 0 * level;
 };
