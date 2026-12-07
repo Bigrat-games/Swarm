@@ -7,6 +7,36 @@
 #include <iostream>
 #include <random>
 
+enum Loot {
+	ROACHEGGS,
+	ROACHCARCASS,
+	BIRDMEAT,
+	NONE,
+	COIN,
+	NUGGET,
+	DOLLARBILL,
+	BIRDEGG,
+	DOGTOOTH,
+	REPTILEEGG,
+	POTATO,
+	TOMATO,
+	CORN,
+	DRUMSTICK,
+	DOGMEAT,
+	WOLFMEAT,
+	WOLFTOOTH,
+	EAGLEFEATHER,
+	BEETLESHELL,
+	CROWN,
+	SILVERFISHCARCASS,
+	CENTIPEDESHELL,
+	CRICKETCARCASS,
+	BEETLEHORN,
+	MOLENOSE,
+	MINNOW,
+	SALMON,
+};
+
 
 struct Room {
 	std::vector<Enemy*> enemies;
@@ -28,6 +58,8 @@ class Dungeon
 	int mDifficulty;
 
 	std::string mType;
+
+	std::vector<Loot> collectedLoot;
 
 	
 

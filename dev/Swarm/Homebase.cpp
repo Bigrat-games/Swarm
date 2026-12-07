@@ -30,6 +30,11 @@ void Homebase::manageBase() {
 	int choice = 0;
 
 	while (choice != 6) {
+		
+		std::cout << "You have " << mFood << " food.\n";
+		std::cout << "You have " << mMoney << " gold.\n";
+
+
 		CountRats();
 
 		std::cout << "1. Enter the dungeon \n";
@@ -40,7 +45,7 @@ void Homebase::manageBase() {
 		std::cout << "6. Save and exit\n";
 
 		choice = inputCheck(6);
-
+		system("cls");
 
 		if (choice == 1) {
 			EnterDungeon();
@@ -77,7 +82,7 @@ void Homebase::Proliferate() {
 	std::cout << "Your females will be unavailable for 2 weeks as they will be pregnant\n";
 	std::cout << "After that, the babies will be unavailable for 2 weeks while they mature.\n";
 	std::cout << "Litters will be 8 to 12 pups. Be sure you have enough food!\n\n";
-	std::cout << "Rats with no specialization will be chosen to breed first, then archers,\n then flamethrowers, then warriors, then shieldbearers.\n";
+	std::cout << "Rats with no specialization will be chosen to breed first, then archers,\nthen flamethrowers, then warriors, then shieldbearers.\n";
 
 	std::cout << "How many females would you like to proliferate?\n";
 
@@ -158,11 +163,292 @@ void Homebase::EnterDungeon() {
 };
 
 void Homebase::Shop() {
-	return;
+	system("cls");
+	std::cout << "Welcome to the shop!\n";
+	std::cout << "Here, you can upgrade your classes, as well as trade food.\n";
+	
+	int input = 0;
+
+	while (input != 7) {
+
+		int archercost = 5;
+		for (int i = 0; i < mArcherLevel - 1; i++) {
+			archercost = archercost * 2;
+		}
+		int throwercost = 5;
+		for (int o = 0; o < mFlamethrowerLevel - 1; o++) {
+			throwercost = throwercost * 2;
+		}
+		int warriorcost = 5;
+		for (int w = 0; w < mWarriorLevel - 1; w++) {
+			warriorcost = warriorcost * 2;
+		}
+		int shieldcost = 5;
+		for (int s = 0; s < mShieldbearerLevel - 1; s++) {
+			shieldcost = shieldcost * 2;
+		}
+
+			if (input == 1) {
+				if (mMoney < 2) {
+					std::cout << "Not enough gold!\n";
+				}
+				else {
+					std::cout << "How much food would you like to buy?\n";
+					int buyFood = 0;
+					buyFood = inputCheck(mMoney / 2);
+					mMoney = mMoney - (buyFood * 2);
+					mFood = mFood + buyFood;
+				}
+			}
+			else if (input == 2) {
+				if (mFood < 2) {
+					std::cout << "Not enough food!\n";
+				}
+				else {
+					std::cout << "How much food would you like to sell?\n";
+					int sellFood = 0;
+					sellFood = inputCheck(mFood);
+					mMoney = mMoney + (sellFood / 2);
+					mFood = mFood - sellFood;
+				}
+			}
+			else if (input == 3) {
+				if (archercost > mMoney) {
+					std::cout << "Not enough gold!\n";
+				}
+				else {
+					mMoney = mMoney - archercost;
+					mArcherLevel++;
+					archercost = archercost * 2;
+					for (int a = 0; a < mRats.size(); a++) {
+							mRats.at(a)->Levelup("Archer", mArcherLevel);
+					}
+				}
+			}
+			else if (input == 4) {
+				if (throwercost > mMoney) {
+					std::cout << "Not enough gold!\n";
+				}
+				else {
+					mMoney = mMoney - throwercost;
+					mFlamethrowerLevel++;
+					throwercost = throwercost * 2;
+					for (int f = 0; f < mRats.size(); f++) {
+						mRats.at(f)->Levelup("Flamethrower", mFlamethrowerLevel);
+					}
+				}
+			}
+			else if (input == 5) {
+				if (warriorcost > mMoney) {
+					std::cout << "Not enough gold!\n";
+				}
+				else {
+					mMoney = mMoney - warriorcost;
+					mWarriorLevel++;
+					warriorcost = warriorcost * 2;
+					for (int b = 0; b < mRats.size(); b++) {
+						mRats.at(b)->Levelup("Warrior", mWarriorLevel);
+					}
+				}
+			}
+			else if (input == 6) {
+				if (shieldcost > mMoney) {
+					std::cout << "Not enough gold!\n";
+				}
+				else {
+					mMoney = mMoney - shieldcost;
+					mShieldbearerLevel++;
+					shieldcost = shieldcost * 2;
+					for (int z = 0; z < mRats.size(); z++) {
+						mRats.at(z)->Levelup("Shieldbearer", mShieldbearerLevel);
+					}
+				}
+			}
+
+
+			std::cout << "You have " << mMoney << " gold.\n";
+			std::cout << "You have " << mFood << " food\n";
+			std::cout << "1. Buy food. 2 gold for each unit of food.\n";
+			std::cout << "2. Sell food. 1 gold for each 2 units of food.\n";
+			std::cout << "3. Upgrade archers. " << archercost << " gold.\n";
+			std::cout << "4. Upgrade flamethrowers. " << throwercost << " gold.\n";
+			std::cout << "5. Upgrade warriors. " << warriorcost << " gold.\n";
+			std::cout << "6. Upgrade shieldbearers. " << shieldcost << " gold.\n";
+			std::cout << "7. Exit shop.\n";
+
+			input = inputCheck(7);
+			system("cls");
+	}
 };
 
 void Homebase::TrainRats() {
-	return;
+	system("cls");
+
+	std::cout << "This is where you can train your normal rats to be a certain class.\n";
+	std::cout << "Be warned! Once a rat has been assigned a class, it is permanent!\n\n";
+
+
+	int input = 0;
+
+	while (input != 5) {
+	int normalnum = 0;
+	for (int i = 0; i < mRats.size(); i++) {
+		if (mRats.at(i)->getSpecialization() == "None") {
+			normalnum++;
+		}
+	}
+		std::cout << "You have " << mMoney << " gold.\n\n";
+		std::cout << "1. Train archers. Archers can focus fire on one unit at a time or scattershot\nto hit random enemies and can hit flying enemies.\n";
+		std::cout << "Level " << mArcherLevel << " archers cost " << mArcherLevel << " apiece.\n\n";
+
+		std::cout << "2. Train flamethrowers. Flamethrowers evenly spread damage to all enemies in the room and can hit flying enemies.\n";
+		std::cout << "Level " << mFlamethrowerLevel << " flamethrowers cost " << mFlamethrowerLevel << " apiece.\n\n";
+
+		std::cout << "3. Train warriors. High health. High Damage. However, cannot hit flying enemies.\n";
+		std::cout << "Level " << mWarriorLevel << " warriors cost " << mWarriorLevel << " apiece.\n\n";
+
+		std::cout << "4. Train shieldbearers. Highest health of them all. Shieldbearers cannot attack \nbut can raise their shields to protect the other units.\n";
+		std::cout << "Level " << mShieldbearerLevel << " shieldbearers cost " << mShieldbearerLevel << " apiece.\n\n";
+
+		std::cout << "5. Exit training.\n\n";
+
+		std::cout << "You have " << normalnum << " normal rats ready for training.\n";
+
+		input = inputCheck(5);
+
+		int trainingnum = 0;
+
+		if (input == 1) {
+			std::cout << "How many archers would you like to train?\n";
+
+			trainingnum = inputCheck(normalnum);
+			int fulltraincheck = 0;
+			bool fullytrained = false;
+
+			int costCheck = mMoney / mArcherLevel;
+
+			while (trainingnum > costCheck) {
+				std::cout << "Can't afford that many! Try again.";
+				trainingnum = inputCheck(normalnum);
+			}
+
+			while (fullytrained == false) {
+				for (int j = 0; j < mRats.size(); j++) {
+					if (mRats.at(j)->getSpecialization() == "None") {
+
+						if (fullytrained == false) {
+							mRats.at(j)->TrainArcher(mArcherLevel);
+							fulltraincheck++;
+							mMoney = mMoney - mArcherLevel;
+
+							if (fulltraincheck == trainingnum) {
+								fullytrained = true;
+							}
+						}
+						
+					}
+				}
+			}
+		}
+
+		if (input == 2) {
+			std::cout << "How many flamethrowers would you like to train?\n";
+
+			trainingnum = inputCheck(normalnum);
+			int fulltraincheck = 0;
+			bool fullytrained = false;
+
+			int costCheck = mMoney / mFlamethrowerLevel;
+
+			while (trainingnum > costCheck) {
+				std::cout << "Can't afford that many! Try again.";
+				trainingnum = inputCheck(normalnum);
+			}
+
+			while (fullytrained == false) {
+				for (int j = 0; j < mRats.size(); j++) {
+					if (mRats.at(j)->getSpecialization() == "None") {
+						if (fullytrained == false) {
+							mRats.at(j)->TrainFlamethrower(mFlamethrowerLevel);
+							fulltraincheck++;
+							mMoney = mMoney - mFlamethrowerLevel;
+
+							if (fulltraincheck == trainingnum) {
+								fullytrained = true;
+							}
+						}
+
+					}
+				}
+			}
+		}
+
+		if (input == 3) {
+			std::cout << "How many warriors would you like to train?\n";
+
+			trainingnum = inputCheck(normalnum);
+			int fulltraincheck = 0;
+			bool fullytrained = false;
+
+			int costCheck = mMoney / mWarriorLevel;
+
+			while (trainingnum > costCheck) {
+				std::cout << "Can't afford that many! Try again.";
+				trainingnum = inputCheck(normalnum);
+			}
+
+			while (fullytrained == false) {
+				for (int j = 0; j < mRats.size(); j++) {
+					if (mRats.at(j)->getSpecialization() == "None") {
+						if (fullytrained == false) {
+							mRats.at(j)->TrainWarrior(mWarriorLevel);
+							fulltraincheck++;
+							mMoney = mMoney - mWarriorLevel;
+
+							if (fulltraincheck == trainingnum) {
+								fullytrained = true;
+							}
+						}
+
+					}
+				}
+			}
+		}
+
+		if (input == 4) {
+			std::cout << "How many shieldbearers would you like to train?\n";
+
+			trainingnum = inputCheck(normalnum);
+			int fulltraincheck = 0;
+			bool fullytrained = false;
+
+			int costCheck = mMoney / mShieldbearerLevel;
+
+			while (trainingnum > costCheck) {
+				std::cout << "Can't afford that many! Try again.";
+				trainingnum = inputCheck(normalnum);
+			}
+
+			while (fullytrained == false) {
+				for (int j = 0; j < mRats.size(); j++) {
+					if (mRats.at(j)->getSpecialization() == "None") {
+						if (fullytrained == false) {
+							mRats.at(j)->TrainShieldbearer(mShieldbearerLevel);
+							fulltraincheck++;
+							mMoney = mMoney - mShieldbearerLevel;
+
+							if (fulltraincheck == trainingnum) {
+								fullytrained = true;
+							}
+						}
+
+					}
+				}
+			}
+		}
+
+		system("cls");
+	}
 };
 
 bool Homebase::getEnd() {
@@ -179,8 +465,6 @@ void Homebase::eat() {
 
 void Homebase::ageUp() {
 
-	std::vector<Rat*> babies;
-
 	for (int i = 0; i < mRats.size(); i++) {
 		if (mRats.at(i)->getBaby()) {
 			mRats.at(i)->growUp();
@@ -191,15 +475,10 @@ void Homebase::ageUp() {
 				int litter = (rand() % 4) + 8;
 				std::cout << litter << " baby rats were born!\n";
 				for (int o = 0; o < litter; o++) {
-					babies.push_back(new Rat());
+					Rat* newbaby = new Rat();
+					newbaby->newBorn();
+					mRats.push_back(newbaby);
 				}
-				for (int l = 0; l < babies.size(); l++) {
-					babies.at(l)->newBorn();
-				}
-				for (int k = 0; k < babies.size(); k++) {
-					mRats.push_back(babies.at(k));
-				}
-				babies.clear();
 			}
 		}
 	}
@@ -301,8 +580,8 @@ void Homebase::CountRats() {
 	std::cout << "You have " << babynum << " baby rats.\n";
 	std::cout << "You have " << pregnum << " pregnant rats.\n";
 	std::cout << "You have " << normalnum << " normal rats.\n";
-	std::cout << "You have " << archernum << " archers.\n";
-	std::cout << "You have " << throwernum << " flamethrowers\n";
-	std::cout << "You have " << warriornum << " warriors\n";
-	std::cout << "You have " << shieldnum << " shieldbearers\n";
+	std::cout << "You have " << archernum << " archers which are level " << mArcherLevel << "\n";
+	std::cout << "You have " << throwernum << " flamethrowers which are level " << mFlamethrowerLevel << "\n";
+	std::cout << "You have " << warriornum << " warriors which are level " << mWarriorLevel << "\n";
+	std::cout << "You have " << shieldnum << " shieldbearers which are level " << mShieldbearerLevel << "\n";
 }

@@ -7,10 +7,6 @@ class Homebase
 	int mMoney;
 	std::vector<Rat*> mRats;
 	Dungeon* mCurrDungeon;
-	int mWarriorTrainCost;
-	int mArcherTrainCost;
-	int mFlamethrowerTrainCost;
-	int mShieldbearerTrainCost;
 	int mWarriorLevel;
 	int mArcherLevel;
 	int mFlamethrowerLevel;
@@ -21,15 +17,11 @@ public:
 
 	Homebase() {
 		mFood = 200;
-		mMoney = 0;
+		mMoney = 25;
 		for (int i = 0; i < 30; i++) {
 			mRats.push_back(new Rat());
 		}
 		mCurrDungeon = new Dungeon(mRats, "NULL", 0);
-		mWarriorTrainCost = 5;
-		mArcherTrainCost = 5;
-		mFlamethrowerTrainCost = 5;
-		mShieldbearerTrainCost = 5;
 		mWarriorLevel = 1;
 		mArcherLevel = 1;
 		mFlamethrowerLevel = 1;
