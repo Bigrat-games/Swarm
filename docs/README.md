@@ -15,7 +15,10 @@ So far this week I have the classes built and the dungeon generation complete bu
 
 
 
+This week I completed and debugged the dungeon generation. The dungeons now generate a starting room in a random location and randomly select an adjacent room to start the generation. From that point, the dungeon does a loop to pick adjacent rooms from already generated rooms to flush out the dungeon. I got the display dungeon function to show the rooms and everything seems to be working on that front! However, I am running into some access violations in the destructor for the dungeon class that I can't seem to figure out. Something to worry about in week 4. This week, I want to add the menus in both the homebase class as well as the dungeons to navigate the game. I will start by adding a helper function to automatically check for improper inputs in the menus. Then I will add the functions needed to actually navigate the dungeons and the home base.
 
+
+This week I got the menu for the homebase class done along with a helper function to verify inputs. So far the helper function only works a single time for non integer characters before causing a crash so it needs some work. Dungeon generation is done however, so all there is to do is to add the base management functions and the enemies to the dungeon. The enemies will be varied so coding all of them will take some time but week 3 is looking pretty straightforward!
 
 
 

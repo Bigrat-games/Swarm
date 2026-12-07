@@ -11,6 +11,13 @@ int main()
     while (thegame.getEnd() == false) {
         thegame.manageBase();
     }
-
+    
+    thegame.generateDungeon();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
+    thegame.nextFloor();
 }
 
