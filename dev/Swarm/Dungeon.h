@@ -45,6 +45,11 @@ struct Room {
 	bool currRoom = false;
 	bool bossRoom = false;
 	std::vector<Loot> lootVec;
+	bool shieldsRaised;
+
+	bool arrowsLit;
+
+	bool warCry;
 };
 
 class Dungeon
@@ -59,7 +64,6 @@ class Dungeon
 	std::string mType;
 
 	std::vector<Loot> collectedLoot;
-
 	
 
 public:
@@ -127,5 +131,19 @@ public:
 	void Combat(Room* room);
 
 	void LootRoom(Room* room);
+
+	int inputCheck(int num);
+
+	void Scattershot(Room* room);
+
+	void FocusFire(Room* room);
+
+	void LightEmUp(Room* room);
+
+	void LightArrows(Room* room);
+
+	void offWithTheirHead(Room* room);
+
+	void WarCry(Room* room);
 };
 

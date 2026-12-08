@@ -159,6 +159,106 @@ void Homebase::SaveAndExit() {
 };
 
 void Homebase::EnterDungeon() {
+	system("cls");
+
+	int archernum = 0;
+	int throwernum = 0;
+	int warriornum = 0;
+	int shieldnum = 0;
+
+	for (int i = 0; i < mRats.size(); i++) {
+		if (mRats.at(i)->getSpecialization() == "Archer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+			archernum++;
+		}
+		else if (mRats.at(i)->getSpecialization() == "Flamethrower" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+			throwernum++;
+		}
+		else if (mRats.at(i)->getSpecialization() == "Warrior" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+			warriornum++;
+		}
+		else if (mRats.at(i)->getSpecialization() == "Shieldbearer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+			shieldnum++;
+		}
+	}
+
+	std::cout << "You have " << archernum << " archers which are level " << mArcherLevel << "\n";
+	std::cout << "You have " << throwernum << " flamethrowers which are level " << mFlamethrowerLevel << "\n";
+	std::cout << "You have " << warriornum << " warriors which are level " << mWarriorLevel << "\n";
+	std::cout << "You have " << shieldnum << " shieldbearers which are level " << mShieldbearerLevel << "\n";
+
+
+	std::vector<Rat*> party;
+
+	if (archernum != 0) {
+		std::cout << "How many archers would you like to bring?\n";
+		int numarch = inputCheck(archernum);
+		int partybuilder = 0;
+
+		while (partybuilder < numarch) {
+			for (int o = 0; o < mRats.size(); o++)
+			if (mRats.at(o)->getSpecialization() == "Archer") {
+				party.push_back(mRats.at(o));
+				partybuilder++;
+				if (partybuilder == numarch) {
+					break;
+				}
+			}
+		}
+	}
+
+	if (throwernum != 0) {
+		std::cout << "How many flamethrowers would you like to bring?\n";
+		int numthrower = inputCheck(throwernum);
+		int partybuilder = 0;
+
+		while (partybuilder < numthrower) {
+			for (int o = 0; o < mRats.size(); o++)
+				if (mRats.at(o)->getSpecialization() == "Flamethrower") {
+					party.push_back(mRats.at(o));
+					partybuilder++;
+					if (partybuilder == numthrower) {
+						break;
+					}
+				}
+		}
+	}
+
+	if (warriornum != 0) {
+		std::cout << "How many warriors would you like to bring?\n";
+		int numwar = inputCheck(warriornum);
+		int partybuilder = 0;
+
+		while (partybuilder < numwar) {
+			for (int o = 0; o < mRats.size(); o++)
+				if (mRats.at(o)->getSpecialization() == "Warrior") {
+					party.push_back(mRats.at(o));
+					partybuilder++;
+					if (partybuilder == numwar) {
+						break;
+					}
+				}
+		}
+	}
+
+	if (shieldnum != 0) {
+		std::cout << "How many shieldbearers would you like to bring?\n";
+		int numshield = inputCheck(shieldnum);
+		int partybuilder = 0;
+
+		while (partybuilder < numshield) {
+			for (int o = 0; o < mRats.size(); o++)
+				if (mRats.at(o)->getSpecialization() == "Shieldbearer") {
+					party.push_back(mRats.at(o));
+					partybuilder++;
+					if (partybuilder == numshield) {
+						break;
+					}
+				}
+		}
+	}
+
+	mCurrDungeon->setParty(party);
+
 	mCurrDungeon->RunDungeon();
 };
 
@@ -301,13 +401,13 @@ void Homebase::TrainRats() {
 		std::cout << "1. Train archers. Archers can focus fire on one unit at a time or scattershot\nto hit random enemies and can hit flying enemies.\n";
 		std::cout << "Level " << mArcherLevel << " archers cost " << mArcherLevel << " apiece.\n\n";
 
-		std::cout << "2. Train flamethrowers. Flamethrowers evenly spread damage to all enemies in the room and can hit flying enemies.\n";
+		std::cout << "2. Train flamethrowers. Flamethrowers evenly spread damage to all enemies in the room and can hit flying enemies.\nThey can also light the arrows of archers to increase their damage\n";
 		std::cout << "Level " << mFlamethrowerLevel << " flamethrowers cost " << mFlamethrowerLevel << " apiece.\n\n";
 
-		std::cout << "3. Train warriors. High health. High Damage. However, cannot hit flying enemies.\n";
+		std::cout << "3. Train warriors. Can let out a fearsome battle cry to heal shieldbearers and buff ranged units. \nHigh health. High Damage. However, cannot hit flying enemies.\n";
 		std::cout << "Level " << mWarriorLevel << " warriors cost " << mWarriorLevel << " apiece.\n\n";
 
-		std::cout << "4. Train shieldbearers. Highest health of them all. Shieldbearers cannot attack \nbut can raise their shields to protect the other units.\n";
+		std::cout << "4. Train shieldbearers. Highest health of them all. Shieldbearers can shield bash for low damage but a chance to stun, \nand can raise their shields to protect the other units. Cannot hit flying enemies.\n";
 		std::cout << "Level " << mShieldbearerLevel << " shieldbearers cost " << mShieldbearerLevel << " apiece.\n\n";
 
 		std::cout << "5. Exit training.\n\n";

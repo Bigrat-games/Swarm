@@ -14,7 +14,7 @@ class Enemy
 
 public:
 
-	Enemy(int health = 1, int damage = 1, bool cleave = false, bool flying = false, bool dead = false, std::string name = "Roach", int speed = 1, int spawnvalue = 1) {
+	Enemy(int health = 1, int damage = 1, bool cleave = false, bool flying = false, std::string name = "Roach", int speed = 1, int spawnvalue = 1) {
 		mHealth = health;
 		mDamage = damage;
 		mFlying = flying;
@@ -22,7 +22,7 @@ public:
 		mName = name;
 		mSpeed = speed;
 		mSpawnValue = spawnvalue;
-		mDead = dead;
+		mDead = false;
 	}
 
 	int getSpawnValue();
@@ -40,5 +40,7 @@ public:
 	bool getDead();
 
 	std::string getName();
+
+	void takeDamage(int dmg);
 };
 

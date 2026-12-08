@@ -45,6 +45,7 @@ void Dungeon::generateMap() {
 	int starterRoom = rand() % 49;
 
 	mMap.at(starterRoom)->active = true;
+	mMap.at(starterRoom)->entered == true;
 	mMap.at(starterRoom)->currRoom = true;
 
 	int amountOfRooms = rand() % 26 + 10;
@@ -150,10 +151,10 @@ void Dungeon::displayMap() {
 			if (mMap.at(index)->currRoom == true) {
 				std::cout << "X";
 			}
-			else if (mMap.at(index)->bossRoom == true) {
+			else if (mMap.at(index)->bossRoom && mMap.at(index)->entered) {
 				std::cout << "B";
 			}
-			else if (mMap.at(index)->active == true) {
+			else if (mMap.at(index)->active && mMap.at(index)->entered) {
 				std::cout << "*";
 			}
 			else {
@@ -346,7 +347,7 @@ bool Dungeon::NavigateDungeon() {
 
 void Dungeon::RunDungeon() {
 	bool exit = false;
-
+	generateMap();
 	Room* currentRoom = mMap.at(0);
 
 	while (exit == false) {
@@ -355,6 +356,8 @@ void Dungeon::RunDungeon() {
 				currentRoom = mMap.at(i);
 			}
 		}
+		system("cls");
+		std::cout << "\n\n";
 		displayMap();
 		if (currentRoom->enemies.size() > 0) {
 			Combat(currentRoom);
@@ -363,7 +366,9 @@ void Dungeon::RunDungeon() {
 				collectedLoot.clear();
 			}
 		};
-
+		if (exit == true) {
+			break;
+		}
 		exit = NavigateDungeon();
 		
 
@@ -371,9 +376,242 @@ void Dungeon::RunDungeon() {
 }
 
 void Dungeon::Combat(Room* room) {
+	while (mParty.size() > 0 && room->enemies.size() > 0) {
 
+		bool moved = false;
+		while (moved == false) {
+		std::cout << "1. Have your archers loose their arrows!\n";
+		std::cout << "2. Have your flamethrowers burn it down!\n";
+		std::cout << "3. Have your warriors go wild!\n";
+		std::cout << "4. Have your shieldbearers hold the line!\n\n";
+
+		int choice = inputCheck(4);
+
+
+
+			if (choice == 1) {
+				std::cout << "1. Focus fire.\n";
+				std::cout << "2. Scattershot\n";
+				std::cout << "3. Pick a different unit.\n\n";
+
+				int archerAttack = inputCheck(3);
+
+				if (archerAttack == 1) {
+					FocusFire(room);
+					moved = true;
+				}
+				if (archerAttack == 2) {
+					Scattershot(room);
+					moved = true;
+				}
+			}
+
+
+
+
+			if (choice == 2) {
+				std::cout << "1. Light em up!\n";
+				std::cout << "2. Light the arrows!\n";
+				std::cout << "3. Pick a different unit.\n\n";
+
+				int throwerAttack = inputCheck(3);
+
+				if (throwerAttack == 1) {
+					LightEmUp(room);
+					moved = true;
+				}
+				if (throwerAttack == 2) {
+					LightArrows(room);
+					moved = true;
+				}
+			}
+
+
+
+
+
+		}
+	}
 };
 
 void Dungeon::LootRoom(Room* room) {
 
+};
+
+int Dungeon::inputCheck(int num) {
+	std::cout << "Make your choice: ";
+
+	std::string input;
+
+	std::cin >> input;
+	size_t intSize;
+	while (true) {
+		try {
+
+			int choice = std::stoi(input, &intSize);
+
+			if (intSize != input.length()) {
+				throw std::invalid_argument("Improper characters");
+				return false;
+			}
+
+			if (choice <= 0 || choice > num) {
+				throw std::out_of_range("Choice was out of range");
+			}
+
+			return choice;
+
+		}
+
+		catch (const std::invalid_argument&) {
+			std::cout << "Invalid input. Please enter an integer.\n";
+			std::cin >> input;
+			int choice = std::stoi(input, &intSize);
+		}
+
+		catch (const std::out_of_range&) {
+			std::cout << "Invalid integer. Please consult your options.\n";
+			std::cin >> input;
+			int choice = std::stoi(input, &intSize);
+		}
+	}
+}
+
+void Dungeon::Scattershot(Room* room) {
+	int archernum = 0;
+	int damage = 0;
+	int flamedamage = 0;
+
+
+	if (room->arrowsLit) {
+		for (int i = 0; i < mParty.size(); i++) {
+			if (mParty.at(i)->getSpecialization() == "Flamethrower") {
+				int flamedamage = mParty.at(i)->getDamage();
+			}
+		}
+	}
+
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Archer") {
+			int damage = mParty.at(i)->getDamage();
+			archernum++;
+		}
+	}
+
+	if (room->arrowsLit) {
+		damage = damage + flamedamage;
+	}
+
+	for (int d = 0; d < archernum; d++) {
+		int target = rand() % room->enemies.size() + 1;
+		if (target = room->enemies.size()) {
+			std::cout << "Miss!";
+		}
+		else {
+			room->enemies.at(target)->takeDamage(damage);
+			std::cout << room->enemies.at(target)->getName() << " took " << damage << " damage!\n";
+			if (room->enemies.at(target)->getDead()) {
+				std::cout << room->enemies.at(target)->getName() << " is dead!\n";
+			}
+		}
+	}
+};
+
+void Dungeon::FocusFire(Room* room) {
+	int damage = 0;
+	int flamedamage = 0;
+
+	if (room->arrowsLit) {
+		for (int i = 0; i < mParty.size(); i++) {
+			if (mParty.at(i)->getSpecialization() == "Flamethrower") {
+				int flamedamage = mParty.at(i)->getDamage();
+			}
+		}
+	}
+
+
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Archer") {
+			int damage = damage + mParty.at(i)->getDamage();
+			if (room->arrowsLit) {
+				damage = damage + flamedamage;
+			}
+		}
+	}
+
+	std::cout << "Choose the enemy to focus.\n\n";
+
+	for (int o = 0; o < room->enemies.size(); o++) {
+		std::cout << o + 1 << ". " << room->enemies.at(o)->getName() << "\n";
+	}
+
+	int choice = inputCheck(room->enemies.size());
+
+	room->enemies.at(choice - 1)->takeDamage(damage);
+	std::cout << room->enemies.at(choice - 1)->getName() << " took " << damage << " damage!\n";
+	if (room->enemies.at(choice - 1)->getDead()) {
+		std::cout << room->enemies.at(choice - 1)->getName() << " is dead!\n";
+	}
+
+};
+
+void Dungeon::LightEmUp(Room* room) {
+	int damage = 0;
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Flamethrower") {
+			int damage = mParty.at(i)->getDamage();
+		}
+	}
+
+	damage = damage / room->enemies.size();
+
+	std::cout << "All enemies took " << damage << " damage!\n";
+
+	for (int o = 0; o < room->enemies.size(); o++) {
+		room->enemies.at(o)->takeDamage(damage);
+		if (room->enemies.at(o)->getDead()) {
+			std::cout << room->enemies.at(o)->getName() << " is dead!\n";
+		}
+	}
+}
+
+void Dungeon::LightArrows(Room* room) {
+	room->arrowsLit = true;
+}
+
+void Dungeon::offWithTheirHead(Room* room) {
+	int damage = 0;
+	int warriornum = 0;
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Warrior") {
+			int damage = mParty.at(i)->getDamage();
+			warriornum++;
+		}
+	}
+
+	int highhealth = 0;
+	int index = -1;
+
+
+	while (warriornum > 0) {
+		for (int o = 0; o < room->enemies.size(); o++) {
+			if (room->enemies.at(o)->getFlying() == false && room->enemies.at(o)->getEnemyHealth() > highhealth) {
+				highhealth = room->enemies.at(o)->getEnemyHealth();
+				index = o;
+			}
+		}
+
+		while (room->enemies.at(index)->getDead() == false) {
+			room->enemies.at(index)->takeDamage(damage);
+			warriornum--;
+			if (warriornum == 0) {
+				break;
+			}
+		}
+	}
+
+};
+
+void Dungeon::WarCry(Room* room) {
+	room->warCry = true;
 };

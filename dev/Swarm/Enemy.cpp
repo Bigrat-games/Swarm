@@ -31,3 +31,10 @@ int Enemy::getSpawnValue() {
 bool Enemy::getDead() {
 	return mDead;
 }
+
+void Enemy::takeDamage(int dmg) {
+	mHealth = mHealth - dmg;
+	if (mHealth <= 0) {
+		mDead = true;
+	}
+}
