@@ -20,14 +20,6 @@ std::string Enemy::getName() {
 	return mName;
 };
 
-int Enemy::getSpeed() {
-	return mSpeed;
-};
-
-int Enemy::getSpawnValue() {
-	return mSpawnValue;
-};
-
 bool Enemy::getDead() {
 	return mDead;
 }
@@ -37,4 +29,21 @@ void Enemy::takeDamage(int dmg) {
 	if (mHealth <= 0) {
 		mDead = true;
 	}
+}
+
+int Enemy::getStunned() {
+	return mStunned;
+};
+
+int Enemy::getStunres() {
+	return mStunres;
+};
+
+void Enemy::Stunned() {
+	mStunned = mStunned + 2;
+	mStunres = mStunres + 40;
+};
+
+void Enemy::StunTimer() {
+	mStunned--;
 }

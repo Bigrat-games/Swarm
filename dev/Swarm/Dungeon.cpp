@@ -45,7 +45,7 @@ void Dungeon::generateMap() {
 	int starterRoom = rand() % 49;
 
 	mMap.at(starterRoom)->active = true;
-	mMap.at(starterRoom)->entered == true;
+	mMap.at(starterRoom)->entered = true;
 	mMap.at(starterRoom)->currRoom = true;
 
 	int amountOfRooms = rand() % 26 + 10;
@@ -135,11 +135,12 @@ void Dungeon::generateMap() {
 	}
 
 	while (iter == mMap.at(starterRoom)) {
-		iter = mMap.at(rand() % mMap.size());
+		iter = activeRooms.at(rand() % activeRooms.size());
 	}
 
 	iter->bossRoom = true;
 
+	GenerateEnemies(activeRooms);
 };
 
 void Dungeon::displayMap() {
@@ -375,12 +376,29 @@ void Dungeon::RunDungeon() {
 	}
 }
 
+void Dungeon::setType(std::string type) {
+	mType = type;
+}
+
 void Dungeon::Combat(Room* room) {
+
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+			if (mParty.at(i)->getHealth() > mParty.at(i)->getDamage() * 20) {
+				mParty.at(i)->setHealth(mParty.at(i)->getDamage() * 20);
+			}
+		}
+	}
+
+
 	while (mParty.size() > 0 && room->enemies.size() > 0) {
+
+
 
 		bool moved = false;
 		while (moved == false) {
-		std::cout << "1. Have your archers loose their arrows!\n";
+			CountParty();
+		std::cout << "\n1. Have your archers loose their arrows!\n";
 		std::cout << "2. Have your flamethrowers burn it down!\n";
 		std::cout << "3. Have your warriors go wild!\n";
 		std::cout << "4. Have your shieldbearers hold the line!\n\n";
@@ -428,14 +446,119 @@ void Dungeon::Combat(Room* room) {
 
 
 
+			if (choice == 3) {
+				std::cout << "1. Off with their heads!\n";
+				if (room->warCry) {
+					std::cout << "Your warriors have already rallied the troops!\n";
+				}
+				else {
+					std::cout << "2. Let out a fearsome war cry!\n";
+				}
+				std::cout << "3. Pick a different unit.\n\n";
+
+				int warriorAttack = inputCheck(3);
+
+				if (warriorAttack == 1) {
+					offWithTheirHead(room);
+					moved = true;
+				}
+				if (room->warCry == false) {
+					if (warriorAttack == 2) {
+						WarCry(room);
+						moved = true;
+					}
+				}
+			}
 
 
+			if (choice == 4) {
+				std::cout << "1. Shield bash!\n";
+				if (room->shieldsRaised) {
+					std::cout << "Your shieldbearers are already blocking the enemy!\n";
+				}
+				else {
+					std::cout << "2. Hold the line!\n";
+				}
+				std::cout << "3. Pick a different unit.\n\n";
+
+				int shieldAttack = inputCheck(3);
+
+				if (shieldAttack == 1) {
+					ShieldBash(room);
+					moved = true;
+				}
+				if (room->shieldsRaised == false) {
+					if (shieldAttack == 2) {
+						RaiseShields(room);
+						moved = true;
+					}
+				}
+			}
 		}
+
+		EnemyDeadCheck(room);
+
+		for (int e = 0; e < room->enemies.size(); e++) {
+			std::vector<Rat*> shieldRats;
+			for (int i = 0; i < mParty.size(); i++) {
+				if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+					shieldRats.push_back(mParty.at(i));
+				}
+			}
+
+			if (room->shieldsRaised) {
+				int targetNum = rand() % shieldRats.size();
+
+				if (room->enemies.at(e)->getCleave()) {
+					int damagenum = room->enemies.at(e)->getEnemyDamage();
+					while (damagenum > 0) {
+						shieldRats.at(targetNum)->TakeDamage(damagenum);
+						damagenum = damagenum - shieldRats.at(targetNum)->getHealth();
+						RatDeadCheck();
+						int targetNum = rand() % shieldRats.size();
+					}
+				}
+				else {
+					shieldRats.at(targetNum)->TakeDamage(room->enemies.at(e)->getEnemyDamage());
+				}
+			}
+
+			else {
+				int targetNum = rand() % mParty.size();
+
+				if (room->enemies.at(e)->getCleave()) {
+					int damagenum = room->enemies.at(e)->getEnemyDamage();
+					while (damagenum > 0) {
+						mParty.at(targetNum)->TakeDamage(damagenum);
+						damagenum = damagenum - mParty.at(targetNum)->getHealth();
+						RatDeadCheck();
+						int targetNum = rand() % mParty.size();
+					}
+				}
+				else {
+					mParty.at(targetNum)->TakeDamage(room->enemies.at(e)->getEnemyDamage());
+				}
+			}
+		}
+
+		RatDeadCheck();
 	}
+
+	if (mParty.size() == 0) {
+		std::cout << "PARTY WIPE!!!\n\n";
+	}
+	else if (room->enemies.size() == 0) {
+		std::cout << "Another victory!\n\n";
+		LootRoom(room);
+	}
+
+
 };
 
 void Dungeon::LootRoom(Room* room) {
-
+	for (int i = 0; i < room->lootVec.size(); i++) {
+		collectedLoot.push_back(room->lootVec.at(i));
+	}
 };
 
 int Dungeon::inputCheck(int num) {
@@ -520,6 +643,7 @@ void Dungeon::Scattershot(Room* room) {
 void Dungeon::FocusFire(Room* room) {
 	int damage = 0;
 	int flamedamage = 0;
+	int warcrydamage = 0;
 
 	if (room->arrowsLit) {
 		for (int i = 0; i < mParty.size(); i++) {
@@ -529,13 +653,18 @@ void Dungeon::FocusFire(Room* room) {
 		}
 	}
 
+	if (room->warCry) {
+		for (int i = 0; i < mParty.size(); i++) {
+			if (mParty.at(i)->getSpecialization() == "Warrior") {
+				warcrydamage = (mParty.at(i)->getDamage() / 3);
+			}
+		}
+	}
+
 
 	for (int i = 0; i < mParty.size(); i++) {
 		if (mParty.at(i)->getSpecialization() == "Archer") {
-			int damage = damage + mParty.at(i)->getDamage();
-			if (room->arrowsLit) {
-				damage = damage + flamedamage;
-			}
+			int damage =+ warcrydamage + flamedamage + mParty.at(i)->getDamage();
 		}
 	}
 
@@ -557,9 +686,19 @@ void Dungeon::FocusFire(Room* room) {
 
 void Dungeon::LightEmUp(Room* room) {
 	int damage = 0;
+	int warcrydamage = 0;
+
+	if (room->warCry) {
+		for (int i = 0; i < mParty.size(); i++) {
+			if (mParty.at(i)->getSpecialization() == "Warrior") {
+				int warcrydamage = mParty.at(i)->getDamage() / 3;
+			}
+		}
+	}
+
 	for (int i = 0; i < mParty.size(); i++) {
 		if (mParty.at(i)->getSpecialization() == "Flamethrower") {
-			int damage = mParty.at(i)->getDamage();
+			int damage =+ warcrydamage + mParty.at(i)->getDamage();
 		}
 	}
 
@@ -614,4 +753,683 @@ void Dungeon::offWithTheirHead(Room* room) {
 
 void Dungeon::WarCry(Room* room) {
 	room->warCry = true;
+	int warriornum = 0;
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Warrior") {
+			warriornum++;
+		}
+	}
+
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+			mParty.at(i)->setHealth(mParty.at(i)->getHealth() + warriornum);
+		}
+	}
+
+};
+
+void Dungeon::RaiseShields(Room* room) {
+	room->shieldsRaised = true;
+};
+
+void Dungeon::ShieldBash(Room* room) {
+	int damage = 0;
+	int bashnum = 0;
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+			damage =+ mParty.at(i)->getDamage();
+		}
+	}
+
+	bashnum = damage * 5;
+
+	std::cout << "Choose the enemy to bash.\n\n";
+
+	for (int o = 0; o < room->enemies.size(); o++) {
+		std::cout << o + 1 << ". " << room->enemies.at(o)->getName() << "\n";
+	}
+
+	int choice = inputCheck(room->enemies.size());
+
+	room->enemies.at(choice - 1)->takeDamage(damage);
+	std::cout << room->enemies.at(choice - 1)->getName() << " took " << damage << " damage!\n";
+	if (room->enemies.at(choice - 1)->getDead()) {
+		std::cout << room->enemies.at(choice - 1)->getName() << " is dead!\n";
+	}
+
+	else {
+		int bashchance = (rand() % 101) + room->enemies.at(choice-1)->getStunres();
+
+		if (bashnum > bashchance) {
+			room->enemies.at(choice - 1)->Stunned();
+			std::cout << room->enemies.at(choice - 1)->getName() << " is stunned!\n";
+		}
+		else {
+			std::cout << "Stun failed!\n";
+		}
+	}
+};
+
+void Dungeon::RatDeadCheck() {
+	for (int i = 0; mParty.size(); i++) {
+		if (mParty.at(i)->getHealth() <= 0) {
+			std::cout << "You lost a " << mParty.at(i)->getSpecialization() << "! \n";
+			delete mParty.at(i);
+			mParty.at(i) = nullptr;
+			mParty.erase(mParty.begin() + i);
+		}
+	}
+};
+
+void Dungeon::EnemyDeadCheck(Room* room) {
+	for (int i = 0; room->enemies.size(); i++) {
+		if (room->enemies.at(i)->getEnemyHealth() <= 0) {
+			delete room->enemies.at(i);
+			room->enemies.at(i) = nullptr;
+			room->enemies.erase(room->enemies.begin() + i);
+		}
+	}
+};
+
+void Dungeon::CountParty() {
+	int archernum = 0;
+	int throwernum = 0;
+	int warriornum = 0;
+	int shieldnum = 0;
+
+
+	for (int i = 0; i < mParty.size(); i++) {
+		if (mParty.at(i)->getSpecialization() == "Archer") {
+			archernum++;
+		}
+		else if (mParty.at(i)->getSpecialization() == "Flamethrower") {
+			throwernum++;
+		}
+		else if (mParty.at(i)->getSpecialization() == "Warrior") {
+			warriornum++;
+		}
+		else if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+			shieldnum++;
+		}
+	}
+
+	std::cout << "You have " << archernum << " archers\n";
+	std::cout << "You have " << throwernum << " flamethrowers\n";
+	std::cout << "You have " << warriornum << " warriors\n";
+	std::cout << "You have " << shieldnum << " shieldbearers\n";
+}
+
+void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
+	int spawns = 100 * mDifficulty;
+
+	while (spawns > 0) {
+		Room* currRoom = activerooms.at(rand() % activerooms.size());
+		if (mType == "Warrens") {
+			int enemynum = rand() % 7;
+
+			if (spawns > 10 && enemynum == 6) {
+				currRoom->enemies.push_back(new Enemy(40, 5, false, false, "Mole"));
+				currRoom->lootVec.push_back(MOLENOSE);
+				spawns = spawns - 10;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 8 && enemynum == 5) {
+				currRoom->enemies.push_back(new Enemy(30, 8, false, false, "Rhinocerous Beetle"));
+				currRoom->lootVec.push_back(BEETLESHELL);
+				spawns = spawns - 8;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 6 && enemynum == 4) {
+				for (int i = 0; i < 3; i++) {
+					currRoom->enemies.push_back(new Enemy(10, 3, false, false, "Silverfish"));
+					currRoom->lootVec.push_back(SILVERFISHCARCASS);
+				}
+				spawns = spawns - 6;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 5 && enemynum == 3) {
+				currRoom->enemies.push_back(new Enemy(20, 12, false, false, "Centipede"));
+				currRoom->lootVec.push_back(CENTIPEDESHELL);
+				spawns = spawns - 5;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 3 && enemynum == 2) {
+				currRoom->enemies.push_back(new Enemy(15, 2, false, false, "Sentient Tomato"));
+				currRoom->lootVec.push_back(TOMATO);
+				spawns = spawns - 3;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 2 && enemynum == 1) {
+				for (int i = 0; i < 3; i++) {
+					currRoom->enemies.push_back(new Enemy(10, 2, false, false, "Roach"));
+					currRoom->lootVec.push_back(ROACHEGGS);
+				}
+				spawns = spawns - 2;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 1 && enemynum == 0) {
+				for (int i = 0; i < 3; i++) {
+					currRoom->enemies.push_back(new Enemy(10, 2, false, false, "Roach"));
+					currRoom->lootVec.push_back(ROACHCARCASS);
+					spawns = spawns - 1;
+				}
+			}
+
+		}
+
+		if (mType == "Nest") {
+			int enemynum = rand() % 7;
+
+			if (spawns > 10 && enemynum == 6) {
+				currRoom->enemies.push_back(new Enemy(300, 40, true, true, "Owl"));
+				currRoom->lootVec.push_back(BIRDMEAT);
+				spawns = spawns - 10;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 8 && enemynum == 5) {
+				currRoom->enemies.push_back(new Enemy(200, 30, false, false, "Turkey"));
+				currRoom->lootVec.push_back(BIRDMEAT);
+				currRoom->lootVec.push_back(BIRDMEAT);
+				currRoom->lootVec.push_back(DRUMSTICK);
+				currRoom->lootVec.push_back(DRUMSTICK);
+				spawns = spawns - 8;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 7 && enemynum == 4) {
+				currRoom->enemies.push_back(new Enemy(150, 15, false, false, "Chicken"));
+				currRoom->lootVec.push_back(BIRDMEAT);
+				currRoom->lootVec.push_back(DRUMSTICK);
+				currRoom->lootVec.push_back(DRUMSTICK);
+				spawns = spawns - 7;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 5 && enemynum == 3) {
+				for (int i = 0; i < 3; i++) {
+					currRoom->enemies.push_back(new Enemy(20, 8, false, true, "Sparrow"));
+					currRoom->lootVec.push_back(BIRDMEAT);
+				}
+				spawns = spawns - 5;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 4 && enemynum == 2) {
+				currRoom->enemies.push_back(new Enemy(75, 12, false, true, "Crow"));
+				currRoom->lootVec.push_back(BIRDMEAT);
+				spawns = spawns - 4;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 3 && enemynum == 1) {
+				currRoom->enemies.push_back(new Enemy(50, 0, false, false, "A helpless kiwi"));
+				currRoom->lootVec.push_back(BIRDMEAT);
+				spawns = spawns - 3;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 1 && enemynum == 0) {
+				currRoom->enemies.push_back(new Enemy(10, 2, false, true, "A flying roach"));
+				currRoom->lootVec.push_back(ROACHCARCASS);
+				spawns = spawns - 1;
+			}
+			else {
+				enemynum--;
+			}
+		}
+
+		if (mType == "Ruins") {
+			int enemynum = rand() % 7;
+
+			if (spawns > 10 && enemynum == 6) {
+				currRoom->enemies.push_back(new Enemy(400+(50*mDifficulty), 50+(10*mDifficulty), true, false, "Iguana"));
+				currRoom->lootVec.push_back(SCALYHIDE);
+				currRoom->lootVec.push_back(REPTILEEGG);
+				currRoom->lootVec.push_back(REPTILEEGG);
+				currRoom->lootVec.push_back(REPTILEEGG);
+				spawns = spawns - 10;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 8 && enemynum == 5) {
+				currRoom->enemies.push_back(new Enemy(800 + (50 * mDifficulty), 20, false, false, "Turtle"));
+				currRoom->lootVec.push_back(TURTLESHELL);
+				spawns = spawns - 8;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 6 && enemynum == 4) {
+				currRoom->enemies.push_back(new Enemy(250+(25 * mDifficulty), 30, false, false, "Bearded Dragon"));
+				currRoom->lootVec.push_back(SCALYHIDE);
+				spawns = spawns - 6;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 5 && enemynum == 3) {
+				currRoom->enemies.push_back(new Enemy(50, 100, false, false, "Toxic Gecko"));
+				currRoom->lootVec.push_back(SCALYHIDE);
+				spawns = spawns - 5;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 3 && enemynum == 2) {
+				currRoom->enemies.push_back(new Enemy(100, 15, false, false, "Toad"));
+				currRoom->lootVec.push_back(SCALYHIDE);
+				spawns = spawns - 3;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 2 && enemynum == 1) {
+				for (int i = 0; i < 5;) {
+					currRoom->enemies.push_back(new Enemy(40+(5*mDifficulty), 8, false, false, "Skink"));
+					currRoom->lootVec.push_back(SKINKTAIL);
+				}
+				spawns = spawns - 2;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 1 && enemynum == 0) {
+				for (int i = 0; i < 5;) {
+					currRoom->enemies.push_back(new Enemy(25, 2, false, false, "Tough Roach"));
+					currRoom->lootVec.push_back(ROACHEGGS);
+				}
+				spawns = spawns - 1;
+			}
+			else {
+				enemynum--;
+			}
+		}
+
+		if (mType == "Den") {
+			int enemynum = rand() % 7;
+
+			if (spawns > 10 && enemynum == 6) {
+				currRoom->enemies.push_back(new Enemy(150, 100+(25*mDifficulty), true, false, "Rabid Hound"));
+				currRoom->lootVec.push_back(DOGMEAT);
+				currRoom->lootVec.push_back(DOGMEAT);
+				currRoom->lootVec.push_back(DOGMEAT);
+				currRoom->lootVec.push_back(DOGTOOTH);
+				currRoom->lootVec.push_back(DOGTOOTH);
+				spawns = spawns - 10;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 8 && enemynum == 5) {
+				for (int i = 0; i < 3; i++) {
+					currRoom->enemies.push_back(new Enemy(80, 50, true, false, "Wolf pup"));
+					currRoom->lootVec.push_back(WOLFTOOTH);
+				}
+				spawns = spawns - 8;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 6 && enemynum == 4) {
+				currRoom->enemies.push_back(new Enemy(125, 50+(10*mDifficulty), true, false, "Coyote"));
+				currRoom->lootVec.push_back(DOGTOOTH);
+				spawns = spawns - 6;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 4 && enemynum == 3) {
+				currRoom->enemies.push_back(new Enemy(40, 25, false, false, "A traitorous rat!"));
+				spawns = spawns - 4;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 3 && enemynum == 2) {
+				currRoom->enemies.push_back(new Enemy(100, 50, true, false, "Mutated mole"));
+				currRoom->lootVec.push_back(MOLENOSE);
+				spawns = spawns - 3;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 2 && enemynum == 1) {
+				currRoom->enemies.push_back(new Enemy(50, 75, true, false, "Starving dog"));
+				currRoom->lootVec.push_back(DOGTOOTH);
+				spawns = spawns - 2;
+			}
+			else {
+				enemynum--;
+			}
+
+			if (spawns > 1 && enemynum == 0) {
+				currRoom->enemies.push_back(new Enemy(10, 20, true, false, "Diseased roach"));
+				currRoom->lootVec.push_back(ROACHCARCASS);
+				spawns = spawns - 1;
+			}
+			else {
+				enemynum--;
+			}
+		}
+	}
+
+	Room* bossRoom = activerooms.at(0);
+
+	for (int b = 0; b < activerooms.size(); b++) {
+		if (activerooms.at(b)->bossRoom) {
+			bossRoom = activerooms.at(b);
+			break;
+		}
+	}
+
+	if (mType == "Warrens") {
+		for (int i = 0; i < 100*mDifficulty; i++) {
+			bossRoom->enemies.push_back(new Enemy(5, 1, false, false, "Roach"));
+			bossRoom->lootVec.push_back(ROACHCARCASS);
+		}
+	}
+
+	if (mType == "Nest") {
+		bossRoom->enemies.push_back(new Enemy(300+(75*mDifficulty), 100+(25*mDifficulty), true, true, "Eagle"));
+		bossRoom->lootVec.push_back(EAGLEFEATHER);
+		bossRoom->lootVec.push_back(EAGLEFEATHER);
+		bossRoom->lootVec.push_back(EAGLEFEATHER);
+		bossRoom->lootVec.push_back(EAGLEFEATHER);
+		bossRoom->lootVec.push_back(EAGLEFEATHER);
+		bossRoom->lootVec.push_back(DRUMSTICK);
+		bossRoom->lootVec.push_back(DRUMSTICK);
+	}
+
+	if (mType == "Den") {
+		bossRoom->enemies.push_back(new Enemy(500 + (100 * mDifficulty), 100 + (75 * mDifficulty), true, false, "Denmother"));
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+		bossRoom->lootVec.push_back(WOLFTOOTH);
+	}
+
+	if (mType == "Ruins") {
+		bossRoom->enemies.push_back(new Enemy(1000 + (200 * mDifficulty), 200, true, false, "Alligator"));
+		bossRoom->lootVec.push_back(GATOREGG);
+		bossRoom->lootVec.push_back(GATOREGG);
+		bossRoom->lootVec.push_back(GATOREGG);
+		bossRoom->lootVec.push_back(GATOREGG);
+		bossRoom->lootVec.push_back(GATOREGG);
+	}
+};
+
+void CountLoot(std::vector<Loot> thegoods) {
+	int roacheggs = 0;
+	int roachcarcass = 0;
+	int birdmeats = 0;
+	int coins = 0;
+	int nuggets = 0;
+	int dollars = 0;
+	int birdeggs = 0;
+	int dogteeth = 0;
+	int reptileeggs = 0;
+	int scalyhides = 0;
+	int potatoes = 0;
+	int tomatoes = 0;
+	int corn = 0;
+	int turtleshells = 0;
+	int skinktails = 0;
+	int gatoreggs = 0;
+	int drumsticks = 0;
+	int dogmeats = 0;
+	int wolfmeats = 0;
+	int wolfteeth = 0;
+	int eaglefeathers = 0;
+	int beetleshells = 0;
+	int crowns = 0;
+	int silverfishcarcasses = 0;
+	int centipedeshells = 0;
+	int molenoses = 0;
+
+	int totalfood = 0;
+	int totalgold = 0;
+
+	for (int i = 0; i < thegoods.size(); i++) {
+		if (thegoods.at(i) == ROACHEGGS) {
+			roacheggs++;
+			totalgold = totalgold + 5;
+		}
+		if (thegoods.at(i) == ROACHCARCASS) {
+			roachcarcass++;
+			totalfood = totalfood + 5;
+		}
+		if (thegoods.at(i) == BIRDMEAT) {
+			birdmeats++;
+			totalfood = totalfood + 25;
+		}
+		if (thegoods.at(i) == COIN) {
+			coins++;
+			totalgold = totalgold + 50;
+		}
+		if (thegoods.at(i) == NUGGET) {
+			nuggets++;
+			totalgold = totalgold + 150;
+		}
+		if (thegoods.at(i) == DOLLARBILL) {
+			dollars++;
+			totalgold = totalgold + 100;
+		}
+		if (thegoods.at(i) == BIRDEGG) {
+			birdeggs++;
+			totalfood = totalfood + 35;
+		}
+		if (thegoods.at(i) == DOGTOOTH) {
+			dogteeth++;
+			totalgold = totalgold + 30;
+		}
+		if (thegoods.at(i) == REPTILEEGG) {
+			reptileeggs++;
+			totalfood = totalfood + 40;
+		}
+		if (thegoods.at(i) == SCALYHIDE) {
+			scalyhides++;
+			totalgold = totalgold + 25;
+		}
+		if (thegoods.at(i) == POTATO) {
+			potatoes++;
+			totalfood = totalfood + 75;
+		}
+		if (thegoods.at(i) == TOMATO) {
+			tomatoes++;
+			totalfood = totalfood + 50;
+		}
+		if (thegoods.at(i) == CORN) {
+			corn++;
+			totalfood = totalfood + 100;
+		}
+		if (thegoods.at(i) == TURTLESHELL) {
+			turtleshells++;
+			totalgold = totalgold + 150;
+		}
+		if (thegoods.at(i) == SKINKTAIL) {
+			skinktails++;
+			totalgold = totalgold + 15;
+			totalfood = totalfood + 15;
+		}
+		if (thegoods.at(i) == GATOREGG) {
+			gatoreggs++;
+			totalgold = totalgold + 150;
+			totalfood = totalfood + 75;
+		}
+		if (thegoods.at(i) == DRUMSTICK) {
+			drumsticks++;
+			totalfood = totalfood + 75;
+		}
+		if (thegoods.at(i) == DOGMEAT) {
+			dogmeats++;
+			totalfood = totalfood + 20;
+		}
+		if (thegoods.at(i) == WOLFMEAT) {
+			wolfmeats++;
+			totalfood = totalfood + 40;
+		}
+		if (thegoods.at(i) == WOLFTOOTH) {
+			wolfteeth++;
+			totalgold = totalgold + 80;
+		}
+		if (thegoods.at(i) == EAGLEFEATHER) {
+			eaglefeathers++;
+			totalgold = totalgold + 60;
+		}
+		if (thegoods.at(i) == BEETLESHELL) {
+			beetleshells++;
+			totalgold = totalgold + 20;
+		}
+		if (thegoods.at(i) == CROWN) {
+			crowns++;
+			totalgold = totalgold + 1000;
+		}
+		if (thegoods.at(i) == SILVERFISHCARCASS) {
+			silverfishcarcasses++;
+			totalfood = totalfood + 10;
+		}
+		if (thegoods.at(i) == CENTIPEDESHELL) {
+			centipedeshells++;
+			totalgold = totalgold + 20;
+		}
+		if (thegoods.at(i) == MOLENOSE) {
+			molenoses++;
+			totalgold = totalgold + 5;
+			totalfood = totalfood + 5;
+		}
+	}
+
+	std::cout << "You have: \n";
+
+	if (roacheggs > 0) {
+		std::cout << "Roach egg x " << roacheggs << "\n";
+	}
+	if (roachcarcass > 0) {
+		std::cout << "Roach carcass x " << roachcarcass << "\n";
+	}
+	if (birdmeats > 0) {
+		std::cout << "Bird meats x " << birdmeats << "\n";
+	}
+	if (coins > 0) {
+		std::cout << "Coin x " << coins << "\n";
+	}
+	if (nuggets > 0) {
+		std::cout << "Gold nugget x " << nuggets << "\n";
+	}
+	if (dollars > 0) {
+		std::cout << "Dollar bill x " << dollars << "\n";
+	}
+	if (birdeggs > 0) {
+		std::cout << "Bird egg x " << birdeggs << "\n";
+	}
+	if (dogteeth > 0) {
+		std::cout << "Dog tooth x " << dogteeth << "\n";
+	}
+	if (reptileeggs > 0) {
+		std::cout << "Reptile egg x " << reptileeggs << "\n";
+	}
+	if (scalyhides > 0) {
+		std::cout << "Scaly hides x " << scalyhides << "\n";
+	}
+	if (potatoes > 0) {
+		std::cout << "Potato x " << potatoes << "\n";
+	}
+	if (tomatoes > 0) {
+		std::cout << "Tomato x " << tomatoes << "\n";
+	}
+	if (corn > 0) {
+		std::cout << "Corn x " << corn << "\n";
+	}
+	if (turtleshells > 0) {
+		std::cout << "Turtleshell x " << turtleshells << "\n";
+	}
+	if (skinktails > 0) {
+		std::cout << "Skink tail x " << skinktails << "\n";
+	}
+	if (gatoreggs > 0) {
+		std::cout << "Gator egg x " << gatoreggs << "\n";
+	}
+	if (drumsticks > 0) {
+		std::cout << "Tasty drumstick x " << drumsticks << "\n";
+	}
+	if (dogmeats > 0) {
+		std::cout << "Dog meat x " << dogmeats << "\n";
+	}
+	if (wolfmeats > 0) {
+		std::cout << "Wolf meat x " << wolfmeats << "\n";
+	}
+	if (wolfteeth > 0) {
+		std::cout << "Wolf tooth x " << wolfteeth << "\n";
+	}
+	if (eaglefeathers > 0) {
+		std::cout << "Eagle feather x " << eaglefeathers << "\n";
+	}
+	if (beetleshells > 0) {
+		std::cout << "Beetle shell x " << beetleshells << "\n";
+	}
+	if (crowns > 0) {
+		std::cout << "Crown x " << crowns << "\n";
+	}
+	if (silverfishcarcasses > 0) {
+		std::cout << "Silverfish carcasses x " << silverfishcarcasses << "\n";
+	}
+	if (centipedeshells > 0) {
+		std::cout << "Centipede shells x " << centipedeshells << "\n";
+	}
+	if (molenoses > 0) {
+		std::cout << "Mole noses x " << molenoses << "\n";
+	}
+
+	std::cout << "\n";
+
+	std::cout << "Totaling:\n";
+	std::cout << totalfood << " food\n";
+	std::cout << totalgold << " gold\n";
 };

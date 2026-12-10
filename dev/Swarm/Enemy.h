@@ -8,26 +8,24 @@ class Enemy
 	bool mCleave;
 	bool mFlying;
 	std::string mName;
-	int mSpeed;
-	int mSpawnValue;
 	bool mDead;
+	int mStunned;
+	int mStunres;
 
 public:
 
-	Enemy(int health = 1, int damage = 1, bool cleave = false, bool flying = false, std::string name = "Roach", int speed = 1, int spawnvalue = 1) {
+	Enemy(int health = 1, int damage = 1, bool cleave = false, bool flying = false, std::string name = "Roach") {
 		mHealth = health;
 		mDamage = damage;
 		mFlying = flying;
 		mCleave = cleave;
 		mName = name;
-		mSpeed = speed;
-		mSpawnValue = spawnvalue;
 		mDead = false;
+		mStunned = 0;
+		mStunres = 0;
 	}
 
-	int getSpawnValue();
-
-	int getSpeed();
+	
 
 	int getEnemyHealth();
 
@@ -41,6 +39,15 @@ public:
 
 	std::string getName();
 
+	int getStunned();
+
+	int getStunres();
+
+	void Stunned();
+
 	void takeDamage(int dmg);
+
+	void StunTimer();
+
 };
 

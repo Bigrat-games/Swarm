@@ -11,16 +11,19 @@ enum Loot {
 	ROACHEGGS,
 	ROACHCARCASS,
 	BIRDMEAT,
-	NONE,
 	COIN,
 	NUGGET,
 	DOLLARBILL,
 	BIRDEGG,
 	DOGTOOTH,
 	REPTILEEGG,
+	SCALYHIDE,
 	POTATO,
 	TOMATO,
 	CORN,
+	TURTLESHELL,
+	SKINKTAIL,
+	GATOREGG,
 	DRUMSTICK,
 	DOGMEAT,
 	WOLFMEAT,
@@ -30,11 +33,7 @@ enum Loot {
 	CROWN,
 	SILVERFISHCARCASS,
 	CENTIPEDESHELL,
-	CRICKETCARCASS,
-	BEETLEHORN,
 	MOLENOSE,
-	MINNOW,
-	SALMON,
 };
 
 
@@ -45,11 +44,9 @@ struct Room {
 	bool currRoom = false;
 	bool bossRoom = false;
 	std::vector<Loot> lootVec;
-	bool shieldsRaised;
-
-	bool arrowsLit;
-
-	bool warCry;
+	bool shieldsRaised = false;
+	bool arrowsLit = false;
+	bool warCry = false;
 };
 
 class Dungeon
@@ -118,6 +115,8 @@ public:
 
 	std::string getType();
 
+	void setType(std::string type);
+
 	int getDifficulty();
 
 	void setParty(std::vector<Rat*> party);
@@ -145,5 +144,21 @@ public:
 	void offWithTheirHead(Room* room);
 
 	void WarCry(Room* room);
+
+	void RaiseShields(Room* room);
+
+	void ShieldBash(Room* room);
+
+	void RatDeadCheck();
+
+	void EnemyDeadCheck(Room* room);
+
+	void CountParty();
+
+	void GenerateEnemies(std::vector<Room*> activerooms);
+
+	void GenerateBoss(Room* room);
+
+	void CountLoot(std::vector<Loot> thegoods);
 };
 

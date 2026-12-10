@@ -195,12 +195,16 @@ void Homebase::EnterDungeon() {
 		int partybuilder = 0;
 
 		while (partybuilder < numarch) {
-			for (int o = 0; o < mRats.size(); o++)
-			if (mRats.at(o)->getSpecialization() == "Archer") {
-				party.push_back(mRats.at(o));
-				partybuilder++;
-				if (partybuilder == numarch) {
-					break;
+			for (int o = 0; o < mRats.size(); o++) {
+				if (mRats.at(o)->getSpecialization() == "Archer" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
+					party.push_back(mRats.at(o));
+					partybuilder++;
+					delete mRats.at(o);
+					mRats.at(o) = nullptr;
+					mRats.erase(mRats.begin() + o);
+					if (partybuilder == numarch) {
+						break;
+					}
 				}
 			}
 		}
@@ -212,14 +216,18 @@ void Homebase::EnterDungeon() {
 		int partybuilder = 0;
 
 		while (partybuilder < numthrower) {
-			for (int o = 0; o < mRats.size(); o++)
-				if (mRats.at(o)->getSpecialization() == "Flamethrower") {
+			for (int o = 0; o < mRats.size(); o++) {
+				if (mRats.at(o)->getSpecialization() == "Flamethrower" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
+					delete mRats.at(o);
+					mRats.at(o) = nullptr;
+					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numthrower) {
 						break;
 					}
 				}
+			}
 		}
 	}
 
@@ -229,14 +237,18 @@ void Homebase::EnterDungeon() {
 		int partybuilder = 0;
 
 		while (partybuilder < numwar) {
-			for (int o = 0; o < mRats.size(); o++)
-				if (mRats.at(o)->getSpecialization() == "Warrior") {
+			for (int o = 0; o < mRats.size(); o++) {
+				if (mRats.at(o)->getSpecialization() == "Warrior" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
+					delete mRats.at(o);
+					mRats.at(o) = nullptr;
+					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numwar) {
 						break;
 					}
 				}
+			}
 		}
 	}
 
@@ -246,18 +258,49 @@ void Homebase::EnterDungeon() {
 		int partybuilder = 0;
 
 		while (partybuilder < numshield) {
-			for (int o = 0; o < mRats.size(); o++)
-				if (mRats.at(o)->getSpecialization() == "Shieldbearer") {
+			for (int o = 0; o < mRats.size(); o++) {
+				if (mRats.at(o)->getSpecialization() == "Shieldbearer" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
+					delete mRats.at(o);
+					mRats.at(o) = nullptr;
+					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numshield) {
 						break;
 					}
 				}
+			}
 		}
 	}
 
 	mCurrDungeon->setParty(party);
+
+	system("cls");
+
+	std::cout << "Which dungeon would you like to enter?\n\n";
+
+	std::cout << "1. The warrens. Infested by bugs. Lots of small enemies. \nA good beginner dungeon. Flamethrowers will excel here.\n\n";
+
+	std::cout << "2. The nest. Home of the birds. Lots of flying enemies. \nBird meat is very nutritious! Don't forget your archers!\n\n";
+
+	std::cout << "3. The den. Home of the canines. High damage enemies that can hit multiple units. \nTheir teeth will fetch a nice price. You WILL need shieldbearers.\n\n";
+
+	std::cout << "4. The ruins. Home of the reptiles. Good balance of food and gold. \nExtremely tanky enemies. Warriors will make quick work of them.\n\n";
+
+	int dungeonchoice = inputCheck(4);
+
+	if (dungeonchoice == 1) {
+		mCurrDungeon->setType("Warrens");
+	}
+	if (dungeonchoice == 2) {
+		mCurrDungeon->setType("Nest");
+	}
+	if (dungeonchoice == 3) {
+		mCurrDungeon->setType("Den");
+	}
+	if (dungeonchoice == 4) {
+		mCurrDungeon->setType("Ruins");
+	}
 
 	mCurrDungeon->RunDungeon();
 };
@@ -393,7 +436,7 @@ void Homebase::TrainRats() {
 	while (input != 5) {
 	int normalnum = 0;
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getSpecialization() == "None") {
+		if (mRats.at(i)->getSpecialization() == "None" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
 			normalnum++;
 		}
 	}
@@ -404,7 +447,7 @@ void Homebase::TrainRats() {
 		std::cout << "2. Train flamethrowers. Flamethrowers evenly spread damage to all enemies in the room and can hit flying enemies.\nThey can also light the arrows of archers to increase their damage\n";
 		std::cout << "Level " << mFlamethrowerLevel << " flamethrowers cost " << mFlamethrowerLevel << " apiece.\n\n";
 
-		std::cout << "3. Train warriors. Can let out a fearsome battle cry to heal shieldbearers and buff ranged units. \nHigh health. High Damage. However, cannot hit flying enemies.\n";
+		std::cout << "3. Train warriors. Can let out a fearsome battle cry to heal shieldbearers and buff ranged units. \nHigh health. High Damage. However, cannot hit flying enemies.\n Their attacks will focus the enemy with the highest health.\n";
 		std::cout << "Level " << mWarriorLevel << " warriors cost " << mWarriorLevel << " apiece.\n\n";
 
 		std::cout << "4. Train shieldbearers. Highest health of them all. Shieldbearers can shield bash for low damage but a chance to stun, \nand can raise their shields to protect the other units. Cannot hit flying enemies.\n";
@@ -434,7 +477,7 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None") {
+					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
 
 						if (fullytrained == false) {
 							mRats.at(j)->TrainArcher(mArcherLevel);
@@ -467,7 +510,7 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None") {
+					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
 						if (fullytrained == false) {
 							mRats.at(j)->TrainFlamethrower(mFlamethrowerLevel);
 							fulltraincheck++;
@@ -499,7 +542,7 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None") {
+					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
 						if (fullytrained == false) {
 							mRats.at(j)->TrainWarrior(mWarriorLevel);
 							fulltraincheck++;
@@ -531,7 +574,7 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None") {
+					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
 						if (fullytrained == false) {
 							mRats.at(j)->TrainShieldbearer(mShieldbearerLevel);
 							fulltraincheck++;
