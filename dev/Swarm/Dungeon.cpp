@@ -4,13 +4,17 @@ std::vector<Room*> Dungeon::getMap() {
 	return mMap;
 };
 
-std::vector<Rat*> Dungeon::getParty() {
+std::vector<Rat> Dungeon::getParty() {
 	return mParty;
 };
 
-void Dungeon::setParty(std::vector<Rat*> party) {
+void Dungeon::setParty(std::vector<Rat> party) {
 	mParty = party;
 };
+
+void Dungeon::AddToParty(Rat rat) {
+	mParty.push_back(rat);
+}
 
 std::string Dungeon::getType() {
 	return mType;
@@ -20,16 +24,15 @@ int Dungeon::getDifficulty() {
 	return mDifficulty;
 };
 
+void Dungeon::setDifficulty(int diff) {
+	mDifficulty = diff;
+};
+
 void Dungeon::generateMap() {
 	std::cout << "Generating dungeon..." << "\n";
 	
 	for (int i = 0; i < mMap.size(); i++) {
-		for (int o = 0; o < mMap.at(i)->enemies.size(); o++) {
-			delete mMap.at(i)->enemies.at(o);
-			mMap.at(i)->enemies.at(o) = nullptr;
-		}
-
-
+		mMap.at(i)->enemies.clear();
 		delete mMap.at(i);
 		mMap.at(i) = nullptr;
 	}
@@ -140,10 +143,11 @@ void Dungeon::generateMap() {
 
 	iter->bossRoom = true;
 
-	GenerateEnemies(activeRooms);
+	GenerateEnemies();
 };
 
 void Dungeon::displayMap() {
+
 	int index = 0;
 	for (int i = 0; i < 7; i++) {
 		std::cout << "\t";
@@ -171,7 +175,7 @@ void Dungeon::displayMap() {
 bool Dungeon::NavigateDungeon() {
 
 	bool exitDungeon = false;
-
+	CountParty();
 	Room* iter = mMap.at(0);
 	int index = 0;
 	for (int i = 0; i < mMap.size(); i++) {
@@ -383,9 +387,9 @@ void Dungeon::setType(std::string type) {
 void Dungeon::Combat(Room* room) {
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
-			if (mParty.at(i)->getHealth() > mParty.at(i)->getDamage() * 20) {
-				mParty.at(i)->setHealth(mParty.at(i)->getDamage() * 20);
+		if (mParty.at(i).getSpecialization() == "Shieldbearer") {
+			if (mParty.at(i).getHealth() > mParty.at(i).getDamage() * 20) {
+				mParty.at(i).setHealth(mParty.at(i).getDamage() * 20);
 			}
 		}
 	}
@@ -499,9 +503,9 @@ void Dungeon::Combat(Room* room) {
 		EnemyDeadCheck(room);
 
 		for (int e = 0; e < room->enemies.size(); e++) {
-			std::vector<Rat*> shieldRats;
+			std::vector<Rat> shieldRats;
 			for (int i = 0; i < mParty.size(); i++) {
-				if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+				if (mParty.at(i).getSpecialization() == "Shieldbearer") {
 					shieldRats.push_back(mParty.at(i));
 				}
 			}
@@ -509,34 +513,34 @@ void Dungeon::Combat(Room* room) {
 			if (room->shieldsRaised) {
 				int targetNum = rand() % shieldRats.size();
 
-				if (room->enemies.at(e)->getCleave()) {
-					int damagenum = room->enemies.at(e)->getEnemyDamage();
+				if (room->enemies.at(e).getCleave()) {
+					int damagenum = room->enemies.at(e).getEnemyDamage();
 					while (damagenum > 0) {
-						shieldRats.at(targetNum)->TakeDamage(damagenum);
-						damagenum = damagenum - shieldRats.at(targetNum)->getHealth();
+						shieldRats.at(targetNum).TakeDamage(damagenum);
+						damagenum = damagenum - shieldRats.at(targetNum).getHealth();
 						RatDeadCheck();
 						int targetNum = rand() % shieldRats.size();
 					}
 				}
 				else {
-					shieldRats.at(targetNum)->TakeDamage(room->enemies.at(e)->getEnemyDamage());
+					shieldRats.at(targetNum).TakeDamage(room->enemies.at(e).getEnemyDamage());
 				}
 			}
 
 			else {
 				int targetNum = rand() % mParty.size();
 
-				if (room->enemies.at(e)->getCleave()) {
-					int damagenum = room->enemies.at(e)->getEnemyDamage();
+				if (room->enemies.at(e).getCleave()) {
+					int damagenum = room->enemies.at(e).getEnemyDamage();
 					while (damagenum > 0) {
-						mParty.at(targetNum)->TakeDamage(damagenum);
-						damagenum = damagenum - mParty.at(targetNum)->getHealth();
+						mParty.at(targetNum).TakeDamage(damagenum);
+						damagenum = damagenum - mParty.at(targetNum).getHealth();
 						RatDeadCheck();
 						int targetNum = rand() % mParty.size();
 					}
 				}
 				else {
-					mParty.at(targetNum)->TakeDamage(room->enemies.at(e)->getEnemyDamage());
+					mParty.at(targetNum).TakeDamage(room->enemies.at(e).getEnemyDamage());
 				}
 			}
 		}
@@ -608,15 +612,15 @@ void Dungeon::Scattershot(Room* room) {
 
 	if (room->arrowsLit) {
 		for (int i = 0; i < mParty.size(); i++) {
-			if (mParty.at(i)->getSpecialization() == "Flamethrower") {
-				int flamedamage = mParty.at(i)->getDamage();
+			if (mParty.at(i).getSpecialization() == "Flamethrower") {
+				int flamedamage = mParty.at(i).getDamage();
 			}
 		}
 	}
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Archer") {
-			int damage = mParty.at(i)->getDamage();
+		if (mParty.at(i).getSpecialization() == "Archer") {
+			int damage = mParty.at(i).getDamage();
 			archernum++;
 		}
 	}
@@ -631,10 +635,10 @@ void Dungeon::Scattershot(Room* room) {
 			std::cout << "Miss!";
 		}
 		else {
-			room->enemies.at(target)->takeDamage(damage);
-			std::cout << room->enemies.at(target)->getName() << " took " << damage << " damage!\n";
-			if (room->enemies.at(target)->getDead()) {
-				std::cout << room->enemies.at(target)->getName() << " is dead!\n";
+			room->enemies.at(target).takeDamage(damage);
+			std::cout << room->enemies.at(target).getName() << " took " << damage << " damage!\n";
+			if (room->enemies.at(target).getDead()) {
+				std::cout << room->enemies.at(target).getName() << " is dead!\n";
 			}
 		}
 	}
@@ -647,39 +651,39 @@ void Dungeon::FocusFire(Room* room) {
 
 	if (room->arrowsLit) {
 		for (int i = 0; i < mParty.size(); i++) {
-			if (mParty.at(i)->getSpecialization() == "Flamethrower") {
-				int flamedamage = mParty.at(i)->getDamage();
+			if (mParty.at(i).getSpecialization() == "Flamethrower") {
+				int flamedamage = mParty.at(i).getDamage();
 			}
 		}
 	}
 
 	if (room->warCry) {
 		for (int i = 0; i < mParty.size(); i++) {
-			if (mParty.at(i)->getSpecialization() == "Warrior") {
-				warcrydamage = (mParty.at(i)->getDamage() / 3);
+			if (mParty.at(i).getSpecialization() == "Warrior") {
+				warcrydamage = (mParty.at(i).getDamage() / 3);
 			}
 		}
 	}
 
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Archer") {
-			int damage =+ warcrydamage + flamedamage + mParty.at(i)->getDamage();
+		if (mParty.at(i).getSpecialization() == "Archer") {
+			int damage =+ warcrydamage + flamedamage + mParty.at(i).getDamage();
 		}
 	}
 
 	std::cout << "Choose the enemy to focus.\n\n";
 
 	for (int o = 0; o < room->enemies.size(); o++) {
-		std::cout << o + 1 << ". " << room->enemies.at(o)->getName() << "\n";
+		std::cout << o + 1 << ". " << room->enemies.at(o).getName() << "\n";
 	}
 
 	int choice = inputCheck(room->enemies.size());
 
-	room->enemies.at(choice - 1)->takeDamage(damage);
-	std::cout << room->enemies.at(choice - 1)->getName() << " took " << damage << " damage!\n";
-	if (room->enemies.at(choice - 1)->getDead()) {
-		std::cout << room->enemies.at(choice - 1)->getName() << " is dead!\n";
+	room->enemies.at(choice - 1).takeDamage(damage);
+	std::cout << room->enemies.at(choice - 1).getName() << " took " << damage << " damage!\n";
+	if (room->enemies.at(choice - 1).getDead()) {
+		std::cout << room->enemies.at(choice - 1).getName() << " is dead!\n";
 	}
 
 };
@@ -690,15 +694,15 @@ void Dungeon::LightEmUp(Room* room) {
 
 	if (room->warCry) {
 		for (int i = 0; i < mParty.size(); i++) {
-			if (mParty.at(i)->getSpecialization() == "Warrior") {
-				int warcrydamage = mParty.at(i)->getDamage() / 3;
+			if (mParty.at(i).getSpecialization() == "Warrior") {
+				int warcrydamage = mParty.at(i).getDamage() / 3;
 			}
 		}
 	}
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Flamethrower") {
-			int damage =+ warcrydamage + mParty.at(i)->getDamage();
+		if (mParty.at(i).getSpecialization() == "Flamethrower") {
+			int damage =+ warcrydamage + mParty.at(i).getDamage();
 		}
 	}
 
@@ -707,9 +711,9 @@ void Dungeon::LightEmUp(Room* room) {
 	std::cout << "All enemies took " << damage << " damage!\n";
 
 	for (int o = 0; o < room->enemies.size(); o++) {
-		room->enemies.at(o)->takeDamage(damage);
-		if (room->enemies.at(o)->getDead()) {
-			std::cout << room->enemies.at(o)->getName() << " is dead!\n";
+		room->enemies.at(o).takeDamage(damage);
+		if (room->enemies.at(o).getDead()) {
+			std::cout << room->enemies.at(o).getName() << " is dead!\n";
 		}
 	}
 }
@@ -722,8 +726,8 @@ void Dungeon::offWithTheirHead(Room* room) {
 	int damage = 0;
 	int warriornum = 0;
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Warrior") {
-			int damage = mParty.at(i)->getDamage();
+		if (mParty.at(i).getSpecialization() == "Warrior") {
+			int damage = mParty.at(i).getDamage();
 			warriornum++;
 		}
 	}
@@ -734,14 +738,14 @@ void Dungeon::offWithTheirHead(Room* room) {
 
 	while (warriornum > 0) {
 		for (int o = 0; o < room->enemies.size(); o++) {
-			if (room->enemies.at(o)->getFlying() == false && room->enemies.at(o)->getEnemyHealth() > highhealth) {
-				highhealth = room->enemies.at(o)->getEnemyHealth();
+			if (room->enemies.at(o).getFlying() == false && room->enemies.at(o).getEnemyHealth() > highhealth) {
+				highhealth = room->enemies.at(o).getEnemyHealth();
 				index = o;
 			}
 		}
 
-		while (room->enemies.at(index)->getDead() == false) {
-			room->enemies.at(index)->takeDamage(damage);
+		while (room->enemies.at(index).getDead() == false) {
+			room->enemies.at(index).takeDamage(damage);
 			warriornum--;
 			if (warriornum == 0) {
 				break;
@@ -755,14 +759,14 @@ void Dungeon::WarCry(Room* room) {
 	room->warCry = true;
 	int warriornum = 0;
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Warrior") {
+		if (mParty.at(i).getSpecialization() == "Warrior") {
 			warriornum++;
 		}
 	}
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
-			mParty.at(i)->setHealth(mParty.at(i)->getHealth() + warriornum);
+		if (mParty.at(i).getSpecialization() == "Shieldbearer") {
+			mParty.at(i).setHealth(mParty.at(i).getHealth() + warriornum);
 		}
 	}
 
@@ -776,8 +780,8 @@ void Dungeon::ShieldBash(Room* room) {
 	int damage = 0;
 	int bashnum = 0;
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
-			damage =+ mParty.at(i)->getDamage();
+		if (mParty.at(i).getSpecialization() == "Shieldbearer") {
+			damage =+ mParty.at(i).getDamage();
 		}
 	}
 
@@ -786,23 +790,23 @@ void Dungeon::ShieldBash(Room* room) {
 	std::cout << "Choose the enemy to bash.\n\n";
 
 	for (int o = 0; o < room->enemies.size(); o++) {
-		std::cout << o + 1 << ". " << room->enemies.at(o)->getName() << "\n";
+		std::cout << o + 1 << ". " << room->enemies.at(o).getName() << "\n";
 	}
 
 	int choice = inputCheck(room->enemies.size());
 
-	room->enemies.at(choice - 1)->takeDamage(damage);
-	std::cout << room->enemies.at(choice - 1)->getName() << " took " << damage << " damage!\n";
-	if (room->enemies.at(choice - 1)->getDead()) {
-		std::cout << room->enemies.at(choice - 1)->getName() << " is dead!\n";
+	room->enemies.at(choice - 1).takeDamage(damage);
+	std::cout << room->enemies.at(choice - 1).getName() << " took " << damage << " damage!\n";
+	if (room->enemies.at(choice - 1).getDead()) {
+		std::cout << room->enemies.at(choice - 1).getName() << " is dead!\n";
 	}
 
 	else {
-		int bashchance = (rand() % 101) + room->enemies.at(choice-1)->getStunres();
+		int bashchance = (rand() % 101) + room->enemies.at(choice-1).getStunres();
 
 		if (bashnum > bashchance) {
-			room->enemies.at(choice - 1)->Stunned();
-			std::cout << room->enemies.at(choice - 1)->getName() << " is stunned!\n";
+			room->enemies.at(choice - 1).Stunned();
+			std::cout << room->enemies.at(choice - 1).getName() << " is stunned!\n";
 		}
 		else {
 			std::cout << "Stun failed!\n";
@@ -812,10 +816,8 @@ void Dungeon::ShieldBash(Room* room) {
 
 void Dungeon::RatDeadCheck() {
 	for (int i = 0; mParty.size(); i++) {
-		if (mParty.at(i)->getHealth() <= 0) {
-			std::cout << "You lost a " << mParty.at(i)->getSpecialization() << "! \n";
-			delete mParty.at(i);
-			mParty.at(i) = nullptr;
+		if (mParty.at(i).getHealth() <= 0) {
+			std::cout << "You lost a " << mParty.at(i).getSpecialization() << "! \n";
 			mParty.erase(mParty.begin() + i);
 		}
 	}
@@ -823,10 +825,9 @@ void Dungeon::RatDeadCheck() {
 
 void Dungeon::EnemyDeadCheck(Room* room) {
 	for (int i = 0; room->enemies.size(); i++) {
-		if (room->enemies.at(i)->getEnemyHealth() <= 0) {
-			delete room->enemies.at(i);
-			room->enemies.at(i) = nullptr;
+		if (room->enemies.at(i).getEnemyHealth() <= 0) {
 			room->enemies.erase(room->enemies.begin() + i);
+			i--;
 		}
 	}
 };
@@ -839,16 +840,16 @@ void Dungeon::CountParty() {
 
 
 	for (int i = 0; i < mParty.size(); i++) {
-		if (mParty.at(i)->getSpecialization() == "Archer") {
+		if (mParty.at(i).getSpecialization() == "Archer") {
 			archernum++;
 		}
-		else if (mParty.at(i)->getSpecialization() == "Flamethrower") {
+		else if (mParty.at(i).getSpecialization() == "Flamethrower") {
 			throwernum++;
 		}
-		else if (mParty.at(i)->getSpecialization() == "Warrior") {
+		else if (mParty.at(i).getSpecialization() == "Warrior") {
 			warriornum++;
 		}
-		else if (mParty.at(i)->getSpecialization() == "Shieldbearer") {
+		else if (mParty.at(i).getSpecialization() == "Shieldbearer") {
 			shieldnum++;
 		}
 	}
@@ -859,16 +860,20 @@ void Dungeon::CountParty() {
 	std::cout << "You have " << shieldnum << " shieldbearers\n";
 }
 
-void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
+void Dungeon::GenerateEnemies() {
 	int spawns = 100 * mDifficulty;
 
 	while (spawns > 0) {
-		Room* currRoom = activerooms.at(rand() % activerooms.size());
+		Room* currRoom = mMap.at(rand() % mMap.size());
+		while (currRoom->active == false) {
+			currRoom = mMap.at(rand() % mMap.size());
+		}
+
 		if (mType == "Warrens") {
 			int enemynum = rand() % 7;
 
-			if (spawns > 10 && enemynum == 6) {
-				currRoom->enemies.push_back(new Enemy(40, 5, false, false, "Mole"));
+			if (spawns >= 10 && enemynum == 6) {
+				currRoom->enemies.push_back(Enemy(40, 5, false, false, "Mole"));
 				currRoom->lootVec.push_back(MOLENOSE);
 				spawns = spawns - 10;
 			}
@@ -876,8 +881,8 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 8 && enemynum == 5) {
-				currRoom->enemies.push_back(new Enemy(30, 8, false, false, "Rhinocerous Beetle"));
+			if (spawns >= 8 && enemynum == 5) {
+				currRoom->enemies.push_back(Enemy(30, 8, false, false, "Rhinocerous Beetle"));
 				currRoom->lootVec.push_back(BEETLESHELL);
 				spawns = spawns - 8;
 			}
@@ -885,19 +890,23 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 6 && enemynum == 4) {
-				for (int i = 0; i < 3; i++) {
-					currRoom->enemies.push_back(new Enemy(10, 3, false, false, "Silverfish"));
+			if (spawns >= 6 && enemynum == 4) {
+				
+					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
+					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
+					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
 					currRoom->lootVec.push_back(SILVERFISHCARCASS);
-				}
+					currRoom->lootVec.push_back(SILVERFISHCARCASS);
+					currRoom->lootVec.push_back(SILVERFISHCARCASS);
+				
 				spawns = spawns - 6;
 			}
 			else {
 				enemynum--;
 			}
 
-			if (spawns > 5 && enemynum == 3) {
-				currRoom->enemies.push_back(new Enemy(20, 12, false, false, "Centipede"));
+			if (spawns >= 5 && enemynum == 3) {
+				currRoom->enemies.push_back(Enemy(20, 12, false, false, "Centipede"));
 				currRoom->lootVec.push_back(CENTIPEDESHELL);
 				spawns = spawns - 5;
 			}
@@ -905,8 +914,8 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 3 && enemynum == 2) {
-				currRoom->enemies.push_back(new Enemy(15, 2, false, false, "Sentient Tomato"));
+			if (spawns >= 3 && enemynum == 2) {
+				currRoom->enemies.push_back(Enemy(15, 2, false, false, "Sentient Tomato"));
 				currRoom->lootVec.push_back(TOMATO);
 				spawns = spawns - 3;
 			}
@@ -914,9 +923,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 2 && enemynum == 1) {
+			if (spawns >= 2 && enemynum == 1) {
 				for (int i = 0; i < 3; i++) {
-					currRoom->enemies.push_back(new Enemy(10, 2, false, false, "Roach"));
+					currRoom->enemies.push_back(Enemy(10, 2, false, false, "Roach"));
 					currRoom->lootVec.push_back(ROACHEGGS);
 				}
 				spawns = spawns - 2;
@@ -925,9 +934,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 1 && enemynum == 0) {
+			if (spawns >= 1 && enemynum == 0) {
 				for (int i = 0; i < 3; i++) {
-					currRoom->enemies.push_back(new Enemy(10, 2, false, false, "Roach"));
+					currRoom->enemies.push_back(Enemy(10, 2, false, false, "Roach"));
 					currRoom->lootVec.push_back(ROACHCARCASS);
 					spawns = spawns - 1;
 				}
@@ -938,8 +947,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 		if (mType == "Nest") {
 			int enemynum = rand() % 7;
 
-			if (spawns > 10 && enemynum == 6) {
-				currRoom->enemies.push_back(new Enemy(300, 40, true, true, "Owl"));
+			if (spawns >= 10 && enemynum == 6) {
+				Enemy newenemy = Enemy(300, 40, true, true, "Owl");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				spawns = spawns - 10;
 			}
@@ -947,8 +957,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 8 && enemynum == 5) {
-				currRoom->enemies.push_back(new Enemy(200, 30, false, false, "Turkey"));
+			if (spawns >= 8 && enemynum == 5) {
+				Enemy newenemy = Enemy(200, 30, false, false, "Turkey");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				currRoom->lootVec.push_back(DRUMSTICK);
@@ -959,8 +970,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 7 && enemynum == 4) {
-				currRoom->enemies.push_back(new Enemy(150, 15, false, false, "Chicken"));
+			if (spawns >= 7 && enemynum == 4) {
+				Enemy newenemy = Enemy(150, 15, false, false, "Chicken");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				currRoom->lootVec.push_back(DRUMSTICK);
 				currRoom->lootVec.push_back(DRUMSTICK);
@@ -970,9 +982,10 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 5 && enemynum == 3) {
+			if (spawns >= 5 && enemynum == 3) {
+				Enemy newenemy = Enemy(20, 8, false, true, "Sparrow");
 				for (int i = 0; i < 3; i++) {
-					currRoom->enemies.push_back(new Enemy(20, 8, false, true, "Sparrow"));
+					currRoom->enemies.push_back(newenemy);
 					currRoom->lootVec.push_back(BIRDMEAT);
 				}
 				spawns = spawns - 5;
@@ -981,8 +994,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 4 && enemynum == 2) {
-				currRoom->enemies.push_back(new Enemy(75, 12, false, true, "Crow"));
+			if (spawns >= 4 && enemynum == 2) {
+				Enemy newenemy = Enemy(75, 12, false, true, "Crow");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				spawns = spawns - 4;
 			}
@@ -990,8 +1004,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 3 && enemynum == 1) {
-				currRoom->enemies.push_back(new Enemy(50, 0, false, false, "A helpless kiwi"));
+			if (spawns >= 3 && enemynum == 1) {
+				Enemy newenemy = Enemy(50, 0, false, false, "A helpless kiwi");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(BIRDMEAT);
 				spawns = spawns - 3;
 			}
@@ -999,8 +1014,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 1 && enemynum == 0) {
-				currRoom->enemies.push_back(new Enemy(10, 2, false, true, "A flying roach"));
+			if (spawns >= 1 && enemynum == 0) {
+				Enemy newenemy = Enemy(10, 2, false, true, "A flying roach");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(ROACHCARCASS);
 				spawns = spawns - 1;
 			}
@@ -1012,8 +1028,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 		if (mType == "Ruins") {
 			int enemynum = rand() % 7;
 
-			if (spawns > 10 && enemynum == 6) {
-				currRoom->enemies.push_back(new Enemy(400+(50*mDifficulty), 50+(10*mDifficulty), true, false, "Iguana"));
+			if (spawns >= 10 && enemynum == 6) {
+				Enemy newenemy = Enemy(400 + (50 * mDifficulty), 50 + (10 * mDifficulty), true, false, "Iguana");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(SCALYHIDE);
 				currRoom->lootVec.push_back(REPTILEEGG);
 				currRoom->lootVec.push_back(REPTILEEGG);
@@ -1024,8 +1041,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 8 && enemynum == 5) {
-				currRoom->enemies.push_back(new Enemy(800 + (50 * mDifficulty), 20, false, false, "Turtle"));
+			if (spawns >= 8 && enemynum == 5) {
+				Enemy newenemy = Enemy(800 + (50 * mDifficulty), 20, false, false, "Turtle");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(TURTLESHELL);
 				spawns = spawns - 8;
 			}
@@ -1033,8 +1051,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 6 && enemynum == 4) {
-				currRoom->enemies.push_back(new Enemy(250+(25 * mDifficulty), 30, false, false, "Bearded Dragon"));
+			if (spawns >= 6 && enemynum == 4) {
+				Enemy newenemy = Enemy(250 + (25 * mDifficulty), 30, false, false, "Bearded Dragon");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(SCALYHIDE);
 				spawns = spawns - 6;
 			}
@@ -1042,8 +1061,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 5 && enemynum == 3) {
-				currRoom->enemies.push_back(new Enemy(50, 100, false, false, "Toxic Gecko"));
+			if (spawns >= 5 && enemynum == 3) {
+				Enemy newenemy = Enemy(50, 100, false, false, "Toxic Gecko");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(SCALYHIDE);
 				spawns = spawns - 5;
 			}
@@ -1051,8 +1071,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 3 && enemynum == 2) {
-				currRoom->enemies.push_back(new Enemy(100, 15, false, false, "Toad"));
+			if (spawns >= 3 && enemynum == 2) {
+				Enemy newenemy = Enemy(100, 15, false, false, "Toad");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(SCALYHIDE);
 				spawns = spawns - 3;
 			}
@@ -1060,9 +1081,10 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 2 && enemynum == 1) {
+			if (spawns >= 2 && enemynum == 1) {
+				Enemy newenemy = Enemy(40 + (5 * mDifficulty), 8, false, false, "Skink");
 				for (int i = 0; i < 5;) {
-					currRoom->enemies.push_back(new Enemy(40+(5*mDifficulty), 8, false, false, "Skink"));
+					currRoom->enemies.push_back(newenemy);
 					currRoom->lootVec.push_back(SKINKTAIL);
 				}
 				spawns = spawns - 2;
@@ -1071,9 +1093,10 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 1 && enemynum == 0) {
+			if (spawns >= 1 && enemynum == 0) {
+				Enemy newenemy = Enemy(25, 2, false, false, "Tough Roach");
 				for (int i = 0; i < 5;) {
-					currRoom->enemies.push_back(new Enemy(25, 2, false, false, "Tough Roach"));
+					currRoom->enemies.push_back(newenemy);
 					currRoom->lootVec.push_back(ROACHEGGS);
 				}
 				spawns = spawns - 1;
@@ -1086,8 +1109,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 		if (mType == "Den") {
 			int enemynum = rand() % 7;
 
-			if (spawns > 10 && enemynum == 6) {
-				currRoom->enemies.push_back(new Enemy(150, 100+(25*mDifficulty), true, false, "Rabid Hound"));
+			if (spawns >= 10 && enemynum == 6) {
+				Enemy newenemy = Enemy(150, 100 + (25 * mDifficulty), true, false, "Rabid Hound");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(DOGMEAT);
 				currRoom->lootVec.push_back(DOGMEAT);
 				currRoom->lootVec.push_back(DOGMEAT);
@@ -1099,9 +1123,10 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 8 && enemynum == 5) {
+			if (spawns >= 8 && enemynum == 5) {
+				Enemy newenemy = Enemy(80, 50, true, false, "Wolf pup");
 				for (int i = 0; i < 3; i++) {
-					currRoom->enemies.push_back(new Enemy(80, 50, true, false, "Wolf pup"));
+					currRoom->enemies.push_back(newenemy);
 					currRoom->lootVec.push_back(WOLFTOOTH);
 				}
 				spawns = spawns - 8;
@@ -1110,8 +1135,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 6 && enemynum == 4) {
-				currRoom->enemies.push_back(new Enemy(125, 50+(10*mDifficulty), true, false, "Coyote"));
+			if (spawns >= 6 && enemynum == 4) {
+				Enemy newenemy = Enemy(125, 50 + (10 * mDifficulty), true, false, "Coyote");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(DOGTOOTH);
 				spawns = spawns - 6;
 			}
@@ -1119,16 +1145,18 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 4 && enemynum == 3) {
-				currRoom->enemies.push_back(new Enemy(40, 25, false, false, "A traitorous rat!"));
+			if (spawns >= 4 && enemynum == 3) {
+				Enemy newenemy = Enemy(40, 25, false, false, "A traitorous rat!");
+				currRoom->enemies.push_back(newenemy);
 				spawns = spawns - 4;
 			}
 			else {
 				enemynum--;
 			}
 
-			if (spawns > 3 && enemynum == 2) {
-				currRoom->enemies.push_back(new Enemy(100, 50, true, false, "Mutated mole"));
+			if (spawns >= 3 && enemynum == 2) {
+				Enemy newenemy = Enemy(100, 50, true, false, "Mutated mole");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(MOLENOSE);
 				spawns = spawns - 3;
 			}
@@ -1136,8 +1164,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 2 && enemynum == 1) {
-				currRoom->enemies.push_back(new Enemy(50, 75, true, false, "Starving dog"));
+			if (spawns >= 2 && enemynum == 1) {
+				Enemy newenemy = Enemy(50, 75, true, false, "Starving dog");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(DOGTOOTH);
 				spawns = spawns - 2;
 			}
@@ -1145,8 +1174,9 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 				enemynum--;
 			}
 
-			if (spawns > 1 && enemynum == 0) {
-				currRoom->enemies.push_back(new Enemy(10, 20, true, false, "Diseased roach"));
+			if (spawns >= 1 && enemynum == 0) {
+				Enemy newenemy = Enemy(10, 20, true, false, "Diseased roach");
+				currRoom->enemies.push_back(newenemy);
 				currRoom->lootVec.push_back(ROACHCARCASS);
 				spawns = spawns - 1;
 			}
@@ -1156,24 +1186,26 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 		}
 	}
 
-	Room* bossRoom = activerooms.at(0);
+	Room* bossRoom = mMap.at(0);
 
-	for (int b = 0; b < activerooms.size(); b++) {
-		if (activerooms.at(b)->bossRoom) {
-			bossRoom = activerooms.at(b);
+	for (int b = 0; b < mMap.size(); b++) {
+		if (mMap.at(b)->bossRoom) {
+			bossRoom = mMap.at(b);
 			break;
 		}
 	}
 
 	if (mType == "Warrens") {
+		Enemy newenemy = Enemy(5, 1, false, false, "Roach");
 		for (int i = 0; i < 100*mDifficulty; i++) {
-			bossRoom->enemies.push_back(new Enemy(5, 1, false, false, "Roach"));
+			bossRoom->enemies.push_back(newenemy);
 			bossRoom->lootVec.push_back(ROACHCARCASS);
 		}
 	}
 
 	if (mType == "Nest") {
-		bossRoom->enemies.push_back(new Enemy(300+(75*mDifficulty), 100+(25*mDifficulty), true, true, "Eagle"));
+		Enemy newenemy = Enemy(450 + (75 * mDifficulty), 100 + (25 * mDifficulty), true, true, "Eagle");
+		bossRoom->enemies.push_back(newenemy);
 		bossRoom->lootVec.push_back(EAGLEFEATHER);
 		bossRoom->lootVec.push_back(EAGLEFEATHER);
 		bossRoom->lootVec.push_back(EAGLEFEATHER);
@@ -1184,7 +1216,8 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 	}
 
 	if (mType == "Den") {
-		bossRoom->enemies.push_back(new Enemy(500 + (100 * mDifficulty), 100 + (75 * mDifficulty), true, false, "Denmother"));
+		Enemy newenemy = Enemy(500 + (100 * mDifficulty), 100 + (75 * mDifficulty), true, false, "Denmother");
+		bossRoom->enemies.push_back(newenemy);
 		bossRoom->lootVec.push_back(WOLFTOOTH);
 		bossRoom->lootVec.push_back(WOLFTOOTH);
 		bossRoom->lootVec.push_back(WOLFTOOTH);
@@ -1196,7 +1229,8 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 	}
 
 	if (mType == "Ruins") {
-		bossRoom->enemies.push_back(new Enemy(1000 + (200 * mDifficulty), 200, true, false, "Alligator"));
+		Enemy newenemy = Enemy(1000 + (200 * mDifficulty), 200, true, false, "Alligator");
+		bossRoom->enemies.push_back(newenemy);
 		bossRoom->lootVec.push_back(GATOREGG);
 		bossRoom->lootVec.push_back(GATOREGG);
 		bossRoom->lootVec.push_back(GATOREGG);
@@ -1205,7 +1239,7 @@ void Dungeon::GenerateEnemies(std::vector<Room*> activerooms) {
 	}
 };
 
-void CountLoot(std::vector<Loot> thegoods) {
+void Dungeon::CountLoot(std::vector<Loot> thegoods) {
 	int roacheggs = 0;
 	int roachcarcass = 0;
 	int birdmeats = 0;

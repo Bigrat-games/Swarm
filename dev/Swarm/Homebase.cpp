@@ -8,18 +8,10 @@ void Homebase::addMoney(int money) {
 	mMoney = mMoney + money;
 }
 
-void Homebase::generateDungeon() {
-	mCurrDungeon = new Dungeon(mRats, "Warrens", 1);
-	mCurrDungeon->displayMap();
-};
-
 void Homebase::nextFloor() {
-	std::vector<Rat*> ratHolder;
-	std::string typeHolder = mCurrDungeon->getType();
-	int difficultyHolder = mCurrDungeon->getDifficulty() + 1;
-	for (int i=0; i < mCurrDungeon->getParty().size(); i++)
+	
+	mCurrDungeon->setDifficulty(mCurrDungeon->getDifficulty()+1);
 
-	mCurrDungeon = new Dungeon(ratHolder, typeHolder, difficultyHolder);
 	mCurrDungeon->generateMap();
 
 	mCurrDungeon->displayMap();
@@ -98,8 +90,8 @@ void Homebase::Proliferate() {
 
 		if (availablenormal == true) {
 			for (int n = 0; n < mRats.size(); n++) {
-				if (mRats.at(n)->getSpecialization() == "None" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false && i < femaleNum) {
-					mRats.at(n)->preggers();
+				if (mRats.at(n).getSpecialization() == "None" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false && i < femaleNum) {
+					mRats.at(n).preggers();
 					i++;
 				}
 				if (n == mRats.size()) {
@@ -109,8 +101,8 @@ void Homebase::Proliferate() {
 		}
 		else if (availablearchers == true) {
 			for (int a = 0; a < mRats.size(); a++) {
-				if (mRats.at(a)->getSpecialization() == "Archer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false && i < femaleNum) {
-					mRats.at(a)->preggers();
+				if (mRats.at(a).getSpecialization() == "Archer" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false && i < femaleNum) {
+					mRats.at(a).preggers();
 					i++;
 				}
 				if (a == mRats.size()) {
@@ -120,8 +112,8 @@ void Homebase::Proliferate() {
 		}
 		else if (availablethrowers == true) {
 			for (int t = 0; t < mRats.size(); t++) {
-				if (mRats.at(t)->getSpecialization() == "Flamethrower" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false && i < femaleNum) {
-					mRats.at(t)->preggers();
+				if (mRats.at(t).getSpecialization() == "Flamethrower" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false && i < femaleNum) {
+					mRats.at(t).preggers();
 					i++;
 				}
 				if (t == mRats.size()) {
@@ -131,8 +123,8 @@ void Homebase::Proliferate() {
 		}
 		else if (availablewarriors == true) {
 			for (int w = 0; w < mRats.size(); w++) {
-				if (mRats.at(w)->getSpecialization() == "Warrior" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false && i < femaleNum) {
-					mRats.at(w)->preggers();
+				if (mRats.at(w).getSpecialization() == "Warrior" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false && i < femaleNum) {
+					mRats.at(w).preggers();
 					i++;
 				}
 				if (w == mRats.size()) {
@@ -142,8 +134,8 @@ void Homebase::Proliferate() {
 		}
 		else if (availableshields == true) {
 			for (int s = 0; s < mRats.size(); s++) {
-				if (mRats.at(s)->getSpecialization() == "Shieldbearer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false && i < femaleNum) {
-					mRats.at(s)->preggers();
+				if (mRats.at(s).getSpecialization() == "Shieldbearer" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false && i < femaleNum) {
+					mRats.at(s).preggers();
 					i++;
 				}
 				if (s == mRats.size()) {
@@ -167,16 +159,16 @@ void Homebase::EnterDungeon() {
 	int shieldnum = 0;
 
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getSpecialization() == "Archer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+		if (mRats.at(i).getSpecialization() == "Archer" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
 			archernum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Flamethrower" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+		else if (mRats.at(i).getSpecialization() == "Flamethrower" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
 			throwernum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Warrior" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+		else if (mRats.at(i).getSpecialization() == "Warrior" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
 			warriornum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Shieldbearer" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+		else if (mRats.at(i).getSpecialization() == "Shieldbearer" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
 			shieldnum++;
 		}
 	}
@@ -187,7 +179,7 @@ void Homebase::EnterDungeon() {
 	std::cout << "You have " << shieldnum << " shieldbearers which are level " << mShieldbearerLevel << "\n";
 
 
-	std::vector<Rat*> party;
+	std::vector<Rat> party;
 
 	if (archernum != 0) {
 		std::cout << "How many archers would you like to bring?\n";
@@ -196,11 +188,9 @@ void Homebase::EnterDungeon() {
 
 		while (partybuilder < numarch) {
 			for (int o = 0; o < mRats.size(); o++) {
-				if (mRats.at(o)->getSpecialization() == "Archer" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
+				if (mRats.at(o).getSpecialization() == "Archer" && mRats.at(o).getPreg() == false && mRats.at(o).getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
-					delete mRats.at(o);
-					mRats.at(o) = nullptr;
 					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numarch) {
 						break;
@@ -217,11 +207,9 @@ void Homebase::EnterDungeon() {
 
 		while (partybuilder < numthrower) {
 			for (int o = 0; o < mRats.size(); o++) {
-				if (mRats.at(o)->getSpecialization() == "Flamethrower" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
+				if (mRats.at(o).getSpecialization() == "Flamethrower" && mRats.at(o).getPreg() == false && mRats.at(o).getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
-					delete mRats.at(o);
-					mRats.at(o) = nullptr;
 					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numthrower) {
 						break;
@@ -238,11 +226,9 @@ void Homebase::EnterDungeon() {
 
 		while (partybuilder < numwar) {
 			for (int o = 0; o < mRats.size(); o++) {
-				if (mRats.at(o)->getSpecialization() == "Warrior" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
+				if (mRats.at(o).getSpecialization() == "Warrior" && mRats.at(o).getPreg() == false && mRats.at(o).getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
-					delete mRats.at(o);
-					mRats.at(o) = nullptr;
 					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numwar) {
 						break;
@@ -259,11 +245,9 @@ void Homebase::EnterDungeon() {
 
 		while (partybuilder < numshield) {
 			for (int o = 0; o < mRats.size(); o++) {
-				if (mRats.at(o)->getSpecialization() == "Shieldbearer" && mRats.at(o)->getPreg() == false && mRats.at(o)->getBaby() == false) {
+				if (mRats.at(o).getSpecialization() == "Shieldbearer" && mRats.at(o).getPreg() == false && mRats.at(o).getBaby() == false) {
 					party.push_back(mRats.at(o));
 					partybuilder++;
-					delete mRats.at(o);
-					mRats.at(o) = nullptr;
 					mRats.erase(mRats.begin() + o);
 					if (partybuilder == numshield) {
 						break;
@@ -273,7 +257,9 @@ void Homebase::EnterDungeon() {
 		}
 	}
 
-	mCurrDungeon->setParty(party);
+	for (int p = 0; p < party.size(); p++) {
+			mCurrDungeon->AddToParty(party.at(p));
+	}
 
 	system("cls");
 
@@ -301,7 +287,8 @@ void Homebase::EnterDungeon() {
 	if (dungeonchoice == 4) {
 		mCurrDungeon->setType("Ruins");
 	}
-
+	mCurrDungeon->generateMap();
+	mCurrDungeon->setDifficulty(1);
 	mCurrDungeon->RunDungeon();
 };
 
@@ -364,7 +351,7 @@ void Homebase::Shop() {
 					mArcherLevel++;
 					archercost = archercost * 2;
 					for (int a = 0; a < mRats.size(); a++) {
-							mRats.at(a)->Levelup("Archer", mArcherLevel);
+							mRats.at(a).Levelup("Archer", mArcherLevel);
 					}
 				}
 			}
@@ -377,7 +364,7 @@ void Homebase::Shop() {
 					mFlamethrowerLevel++;
 					throwercost = throwercost * 2;
 					for (int f = 0; f < mRats.size(); f++) {
-						mRats.at(f)->Levelup("Flamethrower", mFlamethrowerLevel);
+						mRats.at(f).Levelup("Flamethrower", mFlamethrowerLevel);
 					}
 				}
 			}
@@ -390,7 +377,7 @@ void Homebase::Shop() {
 					mWarriorLevel++;
 					warriorcost = warriorcost * 2;
 					for (int b = 0; b < mRats.size(); b++) {
-						mRats.at(b)->Levelup("Warrior", mWarriorLevel);
+						mRats.at(b).Levelup("Warrior", mWarriorLevel);
 					}
 				}
 			}
@@ -403,7 +390,7 @@ void Homebase::Shop() {
 					mShieldbearerLevel++;
 					shieldcost = shieldcost * 2;
 					for (int z = 0; z < mRats.size(); z++) {
-						mRats.at(z)->Levelup("Shieldbearer", mShieldbearerLevel);
+						mRats.at(z).Levelup("Shieldbearer", mShieldbearerLevel);
 					}
 				}
 			}
@@ -436,7 +423,7 @@ void Homebase::TrainRats() {
 	while (input != 5) {
 	int normalnum = 0;
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getSpecialization() == "None" && mRats.at(i)->getBaby() == false && mRats.at(i)->getPreg() == false) {
+		if (mRats.at(i).getSpecialization() == "None" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
 			normalnum++;
 		}
 	}
@@ -477,10 +464,10 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
+					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
 
 						if (fullytrained == false) {
-							mRats.at(j)->TrainArcher(mArcherLevel);
+							mRats.at(j).TrainArcher(mArcherLevel);
 							fulltraincheck++;
 							mMoney = mMoney - mArcherLevel;
 
@@ -510,9 +497,9 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
+					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
 						if (fullytrained == false) {
-							mRats.at(j)->TrainFlamethrower(mFlamethrowerLevel);
+							mRats.at(j).TrainFlamethrower(mFlamethrowerLevel);
 							fulltraincheck++;
 							mMoney = mMoney - mFlamethrowerLevel;
 
@@ -542,9 +529,9 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
+					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
 						if (fullytrained == false) {
-							mRats.at(j)->TrainWarrior(mWarriorLevel);
+							mRats.at(j).TrainWarrior(mWarriorLevel);
 							fulltraincheck++;
 							mMoney = mMoney - mWarriorLevel;
 
@@ -574,9 +561,9 @@ void Homebase::TrainRats() {
 
 			while (fullytrained == false) {
 				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j)->getSpecialization() == "None" && mRats.at(j)->getBaby() == false && mRats.at(j)->getPreg() == false) {
+					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
 						if (fullytrained == false) {
-							mRats.at(j)->TrainShieldbearer(mShieldbearerLevel);
+							mRats.at(j).TrainShieldbearer(mShieldbearerLevel);
 							fulltraincheck++;
 							mMoney = mMoney - mShieldbearerLevel;
 
@@ -609,17 +596,17 @@ void Homebase::eat() {
 void Homebase::ageUp() {
 
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getBaby()) {
-			mRats.at(i)->growUp();
+		if (mRats.at(i).getBaby()) {
+			mRats.at(i).growUp();
 		}
-		if (mRats.at(i)->getPreg()) {
-			mRats.at(i)->gestate();
-			if (mRats.at(i)->getPreg() == false) {
-				int litter = (rand() % 4) + 8;
+		if (mRats.at(i).getPreg()) {
+			mRats.at(i).gestate();
+			if (mRats.at(i).getPreg() == false) {
+				int litter = (rand() % 5) + 8;
 				std::cout << litter << " baby rats were born!\n";
 				for (int o = 0; o < litter; o++) {
-					Rat* newbaby = new Rat();
-					newbaby->newBorn();
+					Rat newbaby = Rat();
+					newbaby.newBorn();
 					mRats.push_back(newbaby);
 				}
 			}
@@ -668,20 +655,20 @@ int Homebase::inputCheck(int num) {
 
 void Homebase::Heal() {
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getSpecialization() == "None") {
-			mRats.at(i)->setHealth(5);
+		if (mRats.at(i).getSpecialization() == "None") {
+			mRats.at(i).setHealth(5);
 		}
-		if (mRats.at(i)->getSpecialization() == "Archer") {
-			mRats.at(i)->setHealth(5*mArcherLevel);
+		if (mRats.at(i).getSpecialization() == "Archer") {
+			mRats.at(i).setHealth(5*mArcherLevel);
 		}
-		if (mRats.at(i)->getSpecialization() == "Flamethrower") {
-			mRats.at(i)->setHealth(8*mFlamethrowerLevel);
+		if (mRats.at(i).getSpecialization() == "Flamethrower") {
+			mRats.at(i).setHealth(8*mFlamethrowerLevel);
 		}
-		if (mRats.at(i)->getSpecialization() == "Warrior") {
-			mRats.at(i)->setHealth(13*mWarriorLevel);
+		if (mRats.at(i).getSpecialization() == "Warrior") {
+			mRats.at(i).setHealth(13*mWarriorLevel);
 		}
-		if (mRats.at(i)->getSpecialization() == "Shieldbearer") {
-			mRats.at(i)->setHealth(20*mShieldbearerLevel);
+		if (mRats.at(i).getSpecialization() == "Shieldbearer") {
+			mRats.at(i).setHealth(20*mShieldbearerLevel);
 		}
 	}
 };
@@ -696,25 +683,25 @@ void Homebase::CountRats() {
 	int shieldnum = 0;
 
 	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i)->getBaby()) {
+		if (mRats.at(i).getBaby()) {
 			babynum++;
 		}
-		else if (mRats.at(i)->getPreg()) {
+		else if (mRats.at(i).getPreg()) {
 			pregnum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "None") {
+		else if (mRats.at(i).getSpecialization() == "None") {
 			normalnum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Archer") {
+		else if (mRats.at(i).getSpecialization() == "Archer") {
 			archernum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Flamethrower") {
+		else if (mRats.at(i).getSpecialization() == "Flamethrower") {
 			throwernum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Warrior") {
+		else if (mRats.at(i).getSpecialization() == "Warrior") {
 			warriornum++;
 		}
-		else if (mRats.at(i)->getSpecialization() == "Shieldbearer") {
+		else if (mRats.at(i).getSpecialization() == "Shieldbearer") {
 			shieldnum++;
 		}
 	}
