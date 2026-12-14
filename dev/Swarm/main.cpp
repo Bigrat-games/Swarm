@@ -12,12 +12,5 @@ int main()
         thegame.manageBase();
     }
     
-    thegame.generateDungeon();
-    thegame.nextFloor();
-    thegame.nextFloor();
-    thegame.nextFloor();
-    thegame.nextFloor();
-    thegame.nextFloor();
-    thegame.nextFloor();
 }
 

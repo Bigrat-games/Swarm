@@ -60,5 +60,7 @@ public:
 	void TrainWarrior(int level);
 
 	void TrainShieldbearer(int level);
+
+	void TakeDamage(int damage);
 };
 
