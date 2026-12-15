@@ -87,4 +87,13 @@ void Rat::TrainShieldbearer(int level) {
 
 void Rat::TakeDamage(int damage) {
 	mHealth = mHealth - damage;
+	std::cout << "A " << mSpecialization << " took " << damage << " damage!\n";
+	if (mHealth <= 0) {
+		mDead = true;
+		std::cout << "You lost a " << mSpecialization << "!\n";
+	}
 };
+
+bool Rat::getDead() {
+	return mDead;
+}

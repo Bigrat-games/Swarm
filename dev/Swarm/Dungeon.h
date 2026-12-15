@@ -133,5 +133,9 @@ public:
 	void GenerateBoss(Room* room);
 
 	void CountLoot(std::vector<Loot> thegoods);
+
+	void Continue();
+
+	void DisplayEnemies(Room* room);
 };
 
