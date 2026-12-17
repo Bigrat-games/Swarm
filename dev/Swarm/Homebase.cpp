@@ -8,20 +8,11 @@ void Homebase::addMoney(int money) {
 	mMoney = mMoney + money;
 }
 
-void Homebase::nextFloor() {
-	
-	mCurrDungeon->setDifficulty(mCurrDungeon->getDifficulty()+1);
-
-	mCurrDungeon->generateMap();
-
-	mCurrDungeon->displayMap();
-}
-
 void Homebase::manageBase() {
 
 	int choice = 0;
 
-	while (choice != 6) {
+	while (choice != 6 && gameEnd == false) {
 		
 		std::cout << "You have " << mFood << " food.\n";
 		std::cout << "You have " << mMoney << " gold.\n";
@@ -78,7 +69,17 @@ void Homebase::Proliferate() {
 
 	std::cout << "How many females would you like to proliferate?\n";
 
-	int femaleNum = inputCheck(mRats.size() / 2);
+	int currPreg = 0;
+
+	for (int n = 0; n < mRats.size(); n++) {
+		if (mRats.at(n).getPreg() == true) {
+			currPreg++;
+		}
+	}
+
+	std::cout << currPreg << " rats are currently pregnant.\n";
+
+	int femaleNum = inputCheck((mRats.size() / 2) - currPreg);
 
 	bool availablenormal = true;
 	bool availablearchers = true;
@@ -261,35 +262,42 @@ void Homebase::EnterDungeon() {
 			mCurrDungeon->AddToParty(party.at(p));
 	}
 
-	system("cls");
+	if (shieldnum != 0 || warriornum != 0 || archernum != 0 || throwernum != 0) {
+		system("cls");
 
-	std::cout << "Which dungeon would you like to enter?\n\n";
+		std::cout << "Which dungeon would you like to enter?\n\n";
 
-	std::cout << "1. The warrens. Infested by bugs. Lots of small enemies. \nA good beginner dungeon. Flamethrowers will excel here.\n\n";
+		std::cout << "1. The warrens. Infested by bugs. Lots of small enemies. \nA good beginner dungeon. Flamethrowers will excel here.\n\n";
 
-	std::cout << "2. The nest. Home of the birds. Lots of flying enemies. \nBird meat is very nutritious! Don't forget your archers!\n\n";
+		std::cout << "2. The nest. Home of the birds. Lots of flying enemies. \nBird meat is very nutritious! Don't forget your archers!\n\n";
 
-	std::cout << "3. The den. Home of the canines. High damage enemies that can hit multiple units. \nTheir teeth will fetch a nice price. You WILL need shieldbearers.\n\n";
+		std::cout << "3. The den. Home of the canines. High damage enemies that can hit multiple units. \nTheir teeth will fetch a nice price. You WILL need shieldbearers.\n\n";
 
-	std::cout << "4. The ruins. Home of the reptiles. Good balance of food and gold. \nExtremely tanky enemies. Warriors will make quick work of them.\n\n";
+		std::cout << "4. The ruins. Home of the reptiles. Good balance of food and gold. \nExtremely tanky enemies. Warriors will make quick work of them.\n\n";
 
-	int dungeonchoice = inputCheck(4);
+		int dungeonchoice = inputCheck(4);
 
-	if (dungeonchoice == 1) {
-		mCurrDungeon->setType("Warrens");
+		if (dungeonchoice == 1) {
+			mCurrDungeon->setType("Warrens");
+		}
+		if (dungeonchoice == 2) {
+			mCurrDungeon->setType("Nest");
+		}
+		if (dungeonchoice == 3) {
+			mCurrDungeon->setType("Den");
+		}
+		if (dungeonchoice == 4) {
+			mCurrDungeon->setType("Ruins");
+		}
+		mCurrDungeon->getLoot().clear();
+		mCurrDungeon->generateMap();
+		mCurrDungeon->setDifficulty(1);
+		mCurrDungeon->RunDungeon();
+		ReturnFromDungeon();
 	}
-	if (dungeonchoice == 2) {
-		mCurrDungeon->setType("Nest");
+	else {
+		std::cout << "No usable rats!\n";
 	}
-	if (dungeonchoice == 3) {
-		mCurrDungeon->setType("Den");
-	}
-	if (dungeonchoice == 4) {
-		mCurrDungeon->setType("Ruins");
-	}
-	mCurrDungeon->generateMap();
-	mCurrDungeon->setDifficulty(1);
-	mCurrDungeon->RunDungeon();
 };
 
 void Homebase::Shop() {
@@ -586,10 +594,21 @@ bool Homebase::getEnd() {
 }
 
 void Homebase::eat() {
-	mFood = mFood - mRats.size();
-	std::cout << "Your rats need " << mRats.size() << " units of food to eat.\n";
-	if (mFood < 0) {
-		mFood = 0;
+	if (mRats.size() > mFood) {
+		starvation--;
+		std::cout << "Rats are starving! Get " << mRats.size() << " food within " << starvation << " weeks or lose the game!\n";
+		if (starvation <= 0) {
+			gameEnd = true;
+			std::cout << "Your rats starved to death!\n GAME OVER!!!\n";
+		}
+	}
+	else {
+		starvation = 4;
+		mFood = mFood - mRats.size();
+		std::cout << "Your rats ate " << mRats.size() << " units of food.\n";
+		if (mFood < 0) {
+			mFood = 0;
+		}
 	}
 }
 
@@ -619,16 +638,16 @@ int Homebase::inputCheck(int num) {
 
 	std::string input;
 
-	std::cin >> input;
+	
 	size_t intSize;
-	while (true) {
+	bool check = true;
+	while (check) {
 		try {
-
+			std::cin >> input;
 			int choice = std::stoi(input, &intSize);
 
 			if (intSize != input.length()) {
 				throw std::invalid_argument("Improper characters");
-				return false;
 			}
 
 			if (choice <= 0 || choice > num) {
@@ -641,14 +660,10 @@ int Homebase::inputCheck(int num) {
 
 		catch (const std::invalid_argument&) {
 			std::cout << "Invalid input. Please enter an integer.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 
 		catch (const std::out_of_range&) {
 			std::cout << "Invalid integer. Please consult your options.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 	}
 }
@@ -714,4 +729,22 @@ void Homebase::CountRats() {
 	std::cout << "You have " << throwernum << " flamethrowers which are level " << mFlamethrowerLevel << "\n";
 	std::cout << "You have " << warriornum << " warriors which are level " << mWarriorLevel << "\n";
 	std::cout << "You have " << shieldnum << " shieldbearers which are level " << mShieldbearerLevel << "\n";
+}
+
+void Homebase::ReturnFromDungeon() {
+	std::cout << "You return from the dungeons.\n";
+	for (int i = 0; i < mCurrDungeon->getLoot().size(); i++) {
+		if (mCurrDungeon->getLoot().at(i) == CROWN) {
+			std::cout << "You have slayed the dragon! Your rats are free from the dungeon!\n YOU WIN!!!\n";
+			gameEnd = true;
+		}
+	}
+
+	mFood = mFood + mCurrDungeon->getFood();
+	mMoney = mMoney + mCurrDungeon->getGold();
+	for (int i = 0; i < mCurrDungeon->getParty().size(); i++) {
+		mRats.push_back(mCurrDungeon->getParty().at(i));
+	}
+	eat();
+	ageUp();
 }

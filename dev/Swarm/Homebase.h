@@ -12,6 +12,7 @@ class Homebase
 	int mFlamethrowerLevel;
 	int mShieldbearerLevel;
 	bool gameEnd;
+	int starvation;
 
 public:
 
@@ -26,6 +27,7 @@ public:
 		mArcherLevel = 1;
 		mFlamethrowerLevel = 1;
 		mShieldbearerLevel = 1;
+		starvation = 4;
 
 		gameEnd = false;
 	}
@@ -62,6 +64,6 @@ public:
 
 	void CountRats();
 
-
+	void ReturnFromDungeon();
 };
 

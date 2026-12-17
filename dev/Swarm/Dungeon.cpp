@@ -327,8 +327,7 @@ bool Dungeon::NavigateDungeon() {
 
 		else if (input == 'b' || input == 'B') {
 			if (iter->bossRoom) {
-				mDifficulty++;
-				generateMap();
+				nextFloor();
 				validInput = true;
 				
 			}
@@ -386,6 +385,7 @@ void Dungeon::RunDungeon() {
 		
 
 	}
+	CountLoot(collectedLoot);
 }
 
 void Dungeon::setType(std::string type) {
@@ -582,12 +582,11 @@ int Dungeon::inputCheck(int num) {
 	size_t intSize;
 	while (true) {
 		try {
-
+			std::cin >> input;
 			int choice = std::stoi(input, &intSize);
 
 			if (intSize != input.length()) {
 				throw std::invalid_argument("Improper characters");
-				return false;
 			}
 
 			if (choice <= 0 || choice > num) {
@@ -600,14 +599,10 @@ int Dungeon::inputCheck(int num) {
 
 		catch (const std::invalid_argument&) {
 			std::cout << "Invalid input. Please enter an integer.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 
 		catch (const std::out_of_range&) {
 			std::cout << "Invalid integer. Please consult your options.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 	}
 }
@@ -904,14 +899,14 @@ void Dungeon::GenerateEnemies() {
 
 
 			if (spawns >= 6 && enemynum == 4) {
-				
-					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
-					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
-					currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
-					currRoom->lootVec.push_back(SILVERFISHCARCASS);
-					currRoom->lootVec.push_back(SILVERFISHCARCASS);
-					currRoom->lootVec.push_back(SILVERFISHCARCASS);
-				
+
+				currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
+				currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
+				currRoom->enemies.push_back(Enemy(10, 3, false, false, "Silverfish"));
+				currRoom->lootVec.push_back(SILVERFISHCARCASS);
+				currRoom->lootVec.push_back(SILVERFISHCARCASS);
+				currRoom->lootVec.push_back(SILVERFISHCARCASS);
+
 				spawns = spawns - 6;
 			}
 
@@ -945,7 +940,7 @@ void Dungeon::GenerateEnemies() {
 					spawns = spawns - 1;
 				}
 			}
-			
+
 		}
 
 		if (mType == "Nest") {
@@ -1143,7 +1138,91 @@ void Dungeon::GenerateEnemies() {
 			}
 
 		}
+
+		if (mType == "Bossrush") {
+
+			if (enemynum == 6) {
+				Enemy newenemy = Enemy(5, 1, false, false, "Roach");
+				for (int i = 0; i < 30 * mDifficulty; i++) {
+					currRoom->enemies.push_back(newenemy);
+					currRoom->lootVec.push_back(ROACHCARCASS);
+				}
+				spawns = spawns - 5;
+			}
+
+
+			if (enemynum == 5) {
+				Enemy newenemy = Enemy(450 + (75 * mDifficulty), 100 + (25 * mDifficulty), true, true, "Eagle");
+				currRoom->enemies.push_back(newenemy);
+				currRoom->lootVec.push_back(EAGLEFEATHER);
+				currRoom->lootVec.push_back(EAGLEFEATHER);
+				currRoom->lootVec.push_back(EAGLEFEATHER);
+				currRoom->lootVec.push_back(EAGLEFEATHER);
+				currRoom->lootVec.push_back(EAGLEFEATHER);
+				currRoom->lootVec.push_back(DRUMSTICK);
+				currRoom->lootVec.push_back(DRUMSTICK);
+
+				spawns = spawns - 5;
+			}
+	
+
+
+			if (enemynum == 4) {
+			Enemy newenemy = Enemy(500 + (100 * mDifficulty), 100 + (75 * mDifficulty), true, false, "Denmother");
+			currRoom->enemies.push_back(newenemy);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			currRoom->lootVec.push_back(WOLFTOOTH);
+			spawns = spawns - 5;
+			}
+
+
+		if (enemynum == 3) {
+			Enemy newenemy = Enemy(400 + (50 * mDifficulty), 50 + (25 * mDifficulty), true, false, "Iguana");
+			currRoom->enemies.push_back(newenemy);
+			currRoom->lootVec.push_back(SCALYHIDE);
+			currRoom->lootVec.push_back(REPTILEEGG);
+			currRoom->lootVec.push_back(REPTILEEGG);
+			currRoom->lootVec.push_back(REPTILEEGG);
+			spawns = spawns - 10;
+			spawns = spawns - 5;
+		}
+
+
+		if (spawns >= 3 && enemynum == 2) {
+			Enemy newenemy = Enemy(300+(50*mDifficulty), 40+(20*mDifficulty), true, true, "Owl");
+			currRoom->enemies.push_back(newenemy);
+			currRoom->lootVec.push_back(BIRDMEAT);
+			spawns = spawns - 10;
+			spawns = spawns - 5;
+		}
+
+
+		if (spawns >= 2 && enemynum == 1) {
+			Enemy newenemy = Enemy(50, 75, true, false, "Starving dog");
+			for (int i = 0; i < 5; i++) {
+				currRoom->enemies.push_back(newenemy);
+				currRoom->lootVec.push_back(DOGTOOTH);
+			}
+			spawns = spawns - 5;
+		}
+
+
+		if (spawns >= 1 && enemynum == 0) {
+			Enemy newenemy = Enemy(800 + (50 * mDifficulty), 20, false, false, "Turtle");
+			currRoom->enemies.push_back(newenemy);
+			currRoom->lootVec.push_back(TURTLESHELL);
+			spawns = spawns - 5;
+		}
 	}
+
+}
+
 
 	Room* bossRoom = mMap.at(0);
 
@@ -1197,6 +1276,14 @@ void Dungeon::GenerateEnemies() {
 		bossRoom->lootVec.push_back(GATOREGG);
 	}
 
+	if (mType == "Bossrush") {
+		if (mDifficulty == 7) {
+			Enemy newenemy = Enemy(10000, 400, true, true, "DRAGON!!!");
+			bossRoom->enemies.push_back(newenemy);
+			bossRoom->lootVec.push_back(CROWN);
+		}
+	}
+
 	Continue();
 };
 
@@ -1228,8 +1315,8 @@ void Dungeon::CountLoot(std::vector<Loot> thegoods) {
 	int centipedeshells = 0;
 	int molenoses = 0;
 
-	int totalfood = 0;
-	int totalgold = 0;
+	totalfood = 0;
+	totalgold = 0;
 
 	for (int i = 0; i < thegoods.size(); i++) {
 		if (thegoods.at(i) == ROACHEGGS) {
@@ -1441,4 +1528,25 @@ void Dungeon::DisplayEnemies(Room* room) {
 	for (int i = 0; i < room->enemies.size(); i++) {
 		std::cout << room->enemies.at(i).getName() << " HP: " << room->enemies.at(i).getEnemyHealth() << " DMG: " << room->enemies.at(i).getEnemyDamage() << "\n";
 	}
+}
+
+int Dungeon::getFood() {
+	return totalfood;
+}
+
+int Dungeon::getGold() {
+	return totalgold;
+}
+
+void Dungeon::nextFloor() {
+
+	setDifficulty(getDifficulty() + 1);
+
+	generateMap();
+
+	displayMap();
+}
+
+std::vector<Loot> Dungeon::getLoot() {
+	return collectedLoot;
 }
