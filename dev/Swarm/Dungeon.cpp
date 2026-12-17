@@ -518,38 +518,47 @@ void Dungeon::Combat(Room* room) {
 				}
 			}
 
-			if (room->shieldsRaised) {
-				int targetNum = rand() % shieldRats.size();
+			if (room->enemies.at(e).getStunned() == false) {
+				if (room->shieldsRaised) {
+					int targetNum = rand() % shieldRats.size();
 
-				if (room->enemies.at(e).getCleave()) {
-					int damagenum = room->enemies.at(e).getEnemyDamage();
-					while (damagenum > 0) {
-						shieldRats.at(targetNum)->TakeDamage(damagenum);
-						damagenum = damagenum - shieldRats.at(targetNum)->getHealth();
-						RatDeadCheck();
-						int targetNum = rand() % shieldRats.size();
+					if (room->enemies.at(e).getCleave()) {
+						int damagenum = room->enemies.at(e).getEnemyDamage();
+						while (damagenum > 0) {
+							shieldRats.at(targetNum)->TakeDamage(damagenum);
+							damagenum = damagenum - shieldRats.at(targetNum)->getHealth();
+							RatDeadCheck();
+							int targetNum = rand() % shieldRats.size();
+						}
+					}
+					else {
+						shieldRats.at(targetNum)->TakeDamage(room->enemies.at(e).getEnemyDamage());
 					}
 				}
+
 				else {
-					shieldRats.at(targetNum)->TakeDamage(room->enemies.at(e).getEnemyDamage());
+					int targetNum = rand() % mParty.size();
+
+					if (room->enemies.at(e).getCleave()) {
+						int damagenum = room->enemies.at(e).getEnemyDamage();
+						int healthoffset = 0;
+						while (damagenum > 0 && mParty.size() > 0) {
+							healthoffset = mParty.at(targetNum).getHealth();
+							mParty.at(targetNum).TakeDamage(damagenum);
+							damagenum = damagenum - healthoffset;
+							RatDeadCheck();
+							if (mParty.size() == 0) { break; }
+							targetNum = rand() % mParty.size();
+						}
+					}
+					else {
+						mParty.at(targetNum).TakeDamage(room->enemies.at(e).getEnemyDamage());
+					}
 				}
 			}
 
 			else {
-				int targetNum = rand() % mParty.size();
-
-				if (room->enemies.at(e).getCleave()) {
-					int damagenum = room->enemies.at(e).getEnemyDamage();
-					while (damagenum > 0) {
-						mParty.at(targetNum).TakeDamage(damagenum);
-						damagenum = damagenum - mParty.at(targetNum).getHealth();
-						RatDeadCheck();
-						int targetNum = rand() % mParty.size();
-					}
-				}
-				else {
-					mParty.at(targetNum).TakeDamage(room->enemies.at(e).getEnemyDamage());
-				}
+				room->enemies.at(e).StunTimer();
 			}
 		}
 
@@ -578,7 +587,6 @@ int Dungeon::inputCheck(int num) {
 
 	std::string input;
 
-	std::cin >> input;
 	size_t intSize;
 	while (true) {
 		try {
@@ -632,13 +640,18 @@ void Dungeon::Scattershot(Room* room) {
 		damage = damage + flamedamage;
 	}
 
+	int target = 0;
+
 	for (int d = 0; d < archernum; d++) {
-		int target = rand() % (room->enemies.size() + 1);
-		if (target = room->enemies.size()) {
-			std::cout << "Miss!";
-		}
-		else {
-			room->enemies.at(target).takeDamage(damage);
+		target = rand() % (room->enemies.size() + 1);
+		if (room->enemies.size() != 0) {
+			if (target == room->enemies.size()) {
+				std::cout << "Miss!\n";
+			}
+			else {
+				room->enemies.at(target).takeDamage(damage);
+				EnemyDeadCheck(room);
+			}
 		}
 	}
 };
@@ -680,10 +693,6 @@ void Dungeon::FocusFire(Room* room) {
 	int choice = inputCheck(room->enemies.size());
 
 	room->enemies.at(choice - 1).takeDamage(damage);
-	std::cout << room->enemies.at(choice - 1).getName() << " took " << damage << " damage!\n";
-	if (room->enemies.at(choice - 1).getDead()) {
-		std::cout << room->enemies.at(choice - 1).getName() << " is dead!\n";
-	}
 
 };
 
@@ -734,17 +743,11 @@ void Dungeon::offWithTheirHead(Room* room) {
 
 	int highhealth = 0;
 	int index = -1;
-	bool allDead = false;
 
-	while (warriornum > 0 && allDead == false) {
-		allDead = true;
-		for (int i = 0; i < room->enemies.size(); i++) {
-			if (room->enemies.at(i).getDead() == false) {
-				allDead = false;
-			}
-		}
 
-		EnemyDeadCheck(room);
+	while (warriornum > 0 && room->enemies.size() > 0) {
+		index = -1;
+		highhealth = 0;
 
 		for (int o = 0; o < room->enemies.size(); o++) {
 			if (room->enemies.at(o).getFlying() == false && room->enemies.at(o).getEnemyHealth() > highhealth) {
@@ -753,10 +756,17 @@ void Dungeon::offWithTheirHead(Room* room) {
 			}
 		}
 
-		while (room->enemies.at(index).getDead() == false && warriornum > 0) {
-			room->enemies.at(index).takeDamage(damage);
-			warriornum--;
+		if (index != -1) {
+			while (room->enemies.at(index).getDead() == false && warriornum > 0) {
+				room->enemies.at(index).takeDamage(damage);
+				warriornum--;
+			}
 		}
+		else {
+			break;
+		}
+
+		EnemyDeadCheck(room);
 	}
 
 };
@@ -879,7 +889,7 @@ void Dungeon::GenerateEnemies() {
 			currRoom = mMap.at(rand() % mMap.size());
 		}
 		enemynum = rand() % 7;
-		std::cout << enemynum << "\n";
+		
 		if (mType == "Warrens") {
 
 			if (spawns >= 10 && enemynum == 6) {
