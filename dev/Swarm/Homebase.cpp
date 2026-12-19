@@ -749,3 +749,100 @@ void Homebase::ReturnFromDungeon() {
 	eat();
 	ageUp();
 }
+
+void Homebase::Save() {
+
+};
+
+void Homebase::Load() {
+	std::cout << "1. New game.\n";
+	std::cout << "2. Load game.\n";
+	int choice = inputCheck(2);
+
+	if (choice == 2) {
+		std::ifstream save("savedata.txt");
+
+		if (!save.is_open()) {
+			std::cout << "No file found.\n";
+			return;
+		}
+		else {
+
+			mRats.clear();
+
+			std::string line;
+
+			std::getline(save, line);
+			int food = stoi(line);
+			mFood = food;
+
+			std::getline(save, line);
+			int money = stoi(line);
+			mMoney = money;
+
+			std::getline(save, line);
+			int archerlvl = stoi(line);
+			mArcherLevel = archerlvl;
+
+			std::getline(save, line);
+			int throwerlvl = stoi(line);
+			mFlamethrowerLevel = throwerlvl;
+
+			std::getline(save, line);
+			int warriorlvl = stoi(line);
+			mWarriorLevel = warriorlvl;
+
+			std::getline(save, line);
+			int shieldlvl = stoi(line);
+			mShieldbearerLevel = shieldlvl;
+
+			std::getline(save, line);
+			int totalrats = stoi(line);
+
+			std::getline(save, line);
+			int totalarchers = stoi(line);
+
+			std::getline(save, line);
+			int totalthrowers = stoi(line);
+
+			std::getline(save, line);
+			int totalwarriors = stoi(line);
+
+			std::getline(save, line);
+			int totalshields = stoi(line);
+
+			std::getline(save, line);
+			int totalbabies = stoi(line);
+
+			std::getline(save, line);
+			int totalpreggers = stoi(line);
+
+			for (int i = 0; i < totalrats; i++) {
+				mRats.push_back(Rat());
+			}
+
+			int index = 0;
+
+			while (index < totalarchers) {
+				mRats.at(index).TrainArcher(mArcherLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers) {
+				mRats.at(index).TrainFlamethrower(mFlamethrowerLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers + totalwarriors) {
+				mRats.at(index).TrainWarrior(mWarriorLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers + totalwarriors + totalshields) {
+				mRats.at(index).TrainShieldbearer(mShieldbearerLevel);
+				index++;
+			}
+		}
+	}
+};
+

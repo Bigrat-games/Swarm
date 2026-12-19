@@ -1,6 +1,7 @@
 #pragma once
 #include "Dungeon.h"
 #include <cstdlib>
+#include <fstream>
 class Homebase
 {
 	int mFood;
@@ -61,6 +62,10 @@ public:
 	void eat();
 
 	void Heal();
+
+	void Save();
+
+	void Load();
 
 	void CountRats();
 
