@@ -743,9 +743,12 @@ void Homebase::ReturnFromDungeon() {
 
 	mFood = mFood + mCurrDungeon->getFood();
 	mMoney = mMoney + mCurrDungeon->getGold();
+	
 	for (int i = 0; i < mCurrDungeon->getParty().size(); i++) {
 		mRats.push_back(mCurrDungeon->getParty().at(i));
 	}
+
+	mCurrDungeon->getParty().clear();
 	eat();
 	ageUp();
 }
