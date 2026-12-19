@@ -8,20 +8,11 @@ void Homebase::addMoney(int money) {
 	mMoney = mMoney + money;
 }
 
-void Homebase::nextFloor() {
-	
-	mCurrDungeon->setDifficulty(mCurrDungeon->getDifficulty()+1);
-
-	mCurrDungeon->generateMap();
-
-	mCurrDungeon->displayMap();
-}
-
 void Homebase::manageBase() {
 
 	int choice = 0;
 
-	while (choice != 6) {
+	while (choice != 6 && gameEnd == false) {
 		
 		std::cout << "You have " << mFood << " food.\n";
 		std::cout << "You have " << mMoney << " gold.\n";
@@ -33,7 +24,7 @@ void Homebase::manageBase() {
 		std::cout << "2. Proliferate rats\n";
 		std::cout << "3. Enter the shop\n";
 		std::cout << "4. Train rats\n";
-		std::cout << "5. Wait a week. (Allows rats to heal, have babies, and grow up. Consumes food!)\n";
+		std::cout << "5. Wait a week. (Allows rats to have babies and grow up. Consumes food!)\n";
 		std::cout << "6. Save and exit\n";
 
 		choice = inputCheck(6);
@@ -54,13 +45,6 @@ void Homebase::manageBase() {
 		else if (choice == 5) {
 			eat();
 			ageUp();
-
-			if (mFood > 0) {
-				Heal();
-			}
-			else {
-				std::cout << "Not enough food to heal! Buy some food or brave the dungeon!\n";
-			}
 		}
 		else if (choice == 6) {
 			SaveAndExit();
@@ -78,7 +62,17 @@ void Homebase::Proliferate() {
 
 	std::cout << "How many females would you like to proliferate?\n";
 
-	int femaleNum = inputCheck(mRats.size() / 2);
+	int currPreg = 0;
+
+	for (int n = 0; n < mRats.size(); n++) {
+		if (mRats.at(n).getPreg() == true) {
+			currPreg++;
+		}
+	}
+
+	std::cout << currPreg << " rats are currently pregnant.\n";
+
+	int femaleNum = inputCheck((mRats.size() / 2) - currPreg);
 
 	bool availablenormal = true;
 	bool availablearchers = true;
@@ -261,35 +255,46 @@ void Homebase::EnterDungeon() {
 			mCurrDungeon->AddToParty(party.at(p));
 	}
 
-	system("cls");
+	if (shieldnum != 0 || warriornum != 0 || archernum != 0 || throwernum != 0) {
+		system("cls");
 
-	std::cout << "Which dungeon would you like to enter?\n\n";
+		std::cout << "Which dungeon would you like to enter?\n\n";
 
-	std::cout << "1. The warrens. Infested by bugs. Lots of small enemies. \nA good beginner dungeon. Flamethrowers will excel here.\n\n";
+		std::cout << "1. The warrens. Infested by bugs. Lots of small enemies. \nA good beginner dungeon. Flamethrowers will excel here.\n\n";
 
-	std::cout << "2. The nest. Home of the birds. Lots of flying enemies. \nBird meat is very nutritious! Don't forget your archers!\n\n";
+		std::cout << "2. The nest. Home of the birds. Lots of flying enemies. \nBird meat is very nutritious! Don't forget your archers!\n\n";
 
-	std::cout << "3. The den. Home of the canines. High damage enemies that can hit multiple units. \nTheir teeth will fetch a nice price. You WILL need shieldbearers.\n\n";
+		std::cout << "3. The den. Home of the canines. High damage enemies that can hit multiple units. \nTheir teeth will fetch a nice price. You WILL need shieldbearers.\n\n";
 
-	std::cout << "4. The ruins. Home of the reptiles. Good balance of food and gold. \nExtremely tanky enemies. Warriors will make quick work of them.\n\n";
+		std::cout << "4. The ruins. Home of the reptiles. Good balance of food and gold. \nExtremely tanky enemies. Warriors will make quick work of them.\n\n";
 
-	int dungeonchoice = inputCheck(4);
+		std::cout << "5. BOSS RUSH! All off the toughest enemies from all of the dungeons. The dragon lurks on level 7.\nSlay it and return to base to win the game!\n\n";
 
-	if (dungeonchoice == 1) {
-		mCurrDungeon->setType("Warrens");
+		int dungeonchoice = inputCheck(5);
+
+		if (dungeonchoice == 1) {
+			mCurrDungeon->setType("Warrens");
+		}
+		if (dungeonchoice == 2) {
+			mCurrDungeon->setType("Nest");
+		}
+		if (dungeonchoice == 3) {
+			mCurrDungeon->setType("Den");
+		}
+		if (dungeonchoice == 4) {
+			mCurrDungeon->setType("Ruins");
+		}
+		if (dungeonchoice == 5) {
+			mCurrDungeon->setType("Bossrush");
+		}
+		mCurrDungeon->getLoot().clear();
+		mCurrDungeon->setDifficulty(1);
+		mCurrDungeon->RunDungeon();
+		ReturnFromDungeon();
 	}
-	if (dungeonchoice == 2) {
-		mCurrDungeon->setType("Nest");
+	else {
+		std::cout << "No usable rats!\n";
 	}
-	if (dungeonchoice == 3) {
-		mCurrDungeon->setType("Den");
-	}
-	if (dungeonchoice == 4) {
-		mCurrDungeon->setType("Ruins");
-	}
-	mCurrDungeon->generateMap();
-	mCurrDungeon->setDifficulty(1);
-	mCurrDungeon->RunDungeon();
 };
 
 void Homebase::Shop() {
@@ -421,12 +426,12 @@ void Homebase::TrainRats() {
 	int input = 0;
 
 	while (input != 5) {
-	int normalnum = 0;
-	for (int i = 0; i < mRats.size(); i++) {
-		if (mRats.at(i).getSpecialization() == "None" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
-			normalnum++;
+		int normalnum = 0;
+		for (int i = 0; i < mRats.size(); i++) {
+			if (mRats.at(i).getSpecialization() == "None" && mRats.at(i).getBaby() == false && mRats.at(i).getPreg() == false) {
+				normalnum++;
+			}
 		}
-	}
 		std::cout << "You have " << mMoney << " gold.\n\n";
 		std::cout << "1. Train archers. Archers can focus fire on one unit at a time or scattershot\nto hit random enemies and can hit flying enemies.\n";
 		std::cout << "Level " << mArcherLevel << " archers cost " << mArcherLevel << " apiece.\n\n";
@@ -444,140 +449,144 @@ void Homebase::TrainRats() {
 
 		std::cout << "You have " << normalnum << " normal rats ready for training.\n";
 
-		input = inputCheck(5);
+		if (normalnum == 0) {
+			std::cout << "You have no rats for training!\n";
+			input = 5;
+		}
+		else {
+			int trainingnum = 0;
+			input = inputCheck(5);
+			if (input == 1) {
+				std::cout << "How many archers would you like to train?\n";
 
-		int trainingnum = 0;
-
-		if (input == 1) {
-			std::cout << "How many archers would you like to train?\n";
-
-			trainingnum = inputCheck(normalnum);
-			int fulltraincheck = 0;
-			bool fullytrained = false;
-
-			int costCheck = mMoney / mArcherLevel;
-
-			while (trainingnum > costCheck) {
-				std::cout << "Can't afford that many! Try again.";
 				trainingnum = inputCheck(normalnum);
-			}
+				int fulltraincheck = 0;
+				bool fullytrained = false;
 
-			while (fullytrained == false) {
-				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
+				int costCheck = mMoney / mArcherLevel;
 
-						if (fullytrained == false) {
-							mRats.at(j).TrainArcher(mArcherLevel);
-							fulltraincheck++;
-							mMoney = mMoney - mArcherLevel;
+				while (trainingnum > costCheck) {
+					std::cout << "Can't afford that many! Try again.";
+					trainingnum = inputCheck(normalnum);
+				}
 
-							if (fulltraincheck == trainingnum) {
-								fullytrained = true;
+				while (fullytrained == false) {
+					for (int j = 0; j < mRats.size(); j++) {
+						if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
+
+							if (fullytrained == false) {
+								mRats.at(j).TrainArcher(mArcherLevel);
+								fulltraincheck++;
+								mMoney = mMoney - mArcherLevel;
+
+								if (fulltraincheck == trainingnum) {
+									fullytrained = true;
+								}
 							}
+
 						}
-						
 					}
 				}
 			}
-		}
 
-		if (input == 2) {
-			std::cout << "How many flamethrowers would you like to train?\n";
+			if (input == 2) {
+				std::cout << "How many flamethrowers would you like to train?\n";
 
-			trainingnum = inputCheck(normalnum);
-			int fulltraincheck = 0;
-			bool fullytrained = false;
-
-			int costCheck = mMoney / mFlamethrowerLevel;
-
-			while (trainingnum > costCheck) {
-				std::cout << "Can't afford that many! Try again.";
 				trainingnum = inputCheck(normalnum);
-			}
+				int fulltraincheck = 0;
+				bool fullytrained = false;
 
-			while (fullytrained == false) {
-				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
-						if (fullytrained == false) {
-							mRats.at(j).TrainFlamethrower(mFlamethrowerLevel);
-							fulltraincheck++;
-							mMoney = mMoney - mFlamethrowerLevel;
+				int costCheck = mMoney / mFlamethrowerLevel;
 
-							if (fulltraincheck == trainingnum) {
-								fullytrained = true;
+				while (trainingnum > costCheck) {
+					std::cout << "Can't afford that many! Try again.";
+					trainingnum = inputCheck(normalnum);
+				}
+
+				while (fullytrained == false) {
+					for (int j = 0; j < mRats.size(); j++) {
+						if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
+							if (fullytrained == false) {
+								mRats.at(j).TrainFlamethrower(mFlamethrowerLevel);
+								fulltraincheck++;
+								mMoney = mMoney - mFlamethrowerLevel;
+
+								if (fulltraincheck == trainingnum) {
+									fullytrained = true;
+								}
 							}
-						}
 
+						}
 					}
 				}
 			}
-		}
 
-		if (input == 3) {
-			std::cout << "How many warriors would you like to train?\n";
+			if (input == 3) {
+				std::cout << "How many warriors would you like to train?\n";
 
-			trainingnum = inputCheck(normalnum);
-			int fulltraincheck = 0;
-			bool fullytrained = false;
-
-			int costCheck = mMoney / mWarriorLevel;
-
-			while (trainingnum > costCheck) {
-				std::cout << "Can't afford that many! Try again.";
 				trainingnum = inputCheck(normalnum);
-			}
+				int fulltraincheck = 0;
+				bool fullytrained = false;
 
-			while (fullytrained == false) {
-				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
-						if (fullytrained == false) {
-							mRats.at(j).TrainWarrior(mWarriorLevel);
-							fulltraincheck++;
-							mMoney = mMoney - mWarriorLevel;
+				int costCheck = mMoney / mWarriorLevel;
 
-							if (fulltraincheck == trainingnum) {
-								fullytrained = true;
+				while (trainingnum > costCheck) {
+					std::cout << "Can't afford that many! Try again.";
+					trainingnum = inputCheck(normalnum);
+				}
+
+				while (fullytrained == false) {
+					for (int j = 0; j < mRats.size(); j++) {
+						if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
+							if (fullytrained == false) {
+								mRats.at(j).TrainWarrior(mWarriorLevel);
+								fulltraincheck++;
+								mMoney = mMoney - mWarriorLevel;
+
+								if (fulltraincheck == trainingnum) {
+									fullytrained = true;
+								}
 							}
-						}
 
+						}
 					}
 				}
 			}
-		}
 
-		if (input == 4) {
-			std::cout << "How many shieldbearers would you like to train?\n";
+			if (input == 4) {
+				std::cout << "How many shieldbearers would you like to train?\n";
 
-			trainingnum = inputCheck(normalnum);
-			int fulltraincheck = 0;
-			bool fullytrained = false;
-
-			int costCheck = mMoney / mShieldbearerLevel;
-
-			while (trainingnum > costCheck) {
-				std::cout << "Can't afford that many! Try again.";
 				trainingnum = inputCheck(normalnum);
-			}
+				int fulltraincheck = 0;
+				bool fullytrained = false;
 
-			while (fullytrained == false) {
-				for (int j = 0; j < mRats.size(); j++) {
-					if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
-						if (fullytrained == false) {
-							mRats.at(j).TrainShieldbearer(mShieldbearerLevel);
-							fulltraincheck++;
-							mMoney = mMoney - mShieldbearerLevel;
+				int costCheck = mMoney / mShieldbearerLevel;
 
-							if (fulltraincheck == trainingnum) {
-								fullytrained = true;
+				while (trainingnum > costCheck) {
+					std::cout << "Can't afford that many! Try again.";
+					trainingnum = inputCheck(normalnum);
+				}
+
+				while (fullytrained == false) {
+					for (int j = 0; j < mRats.size(); j++) {
+						if (mRats.at(j).getSpecialization() == "None" && mRats.at(j).getBaby() == false && mRats.at(j).getPreg() == false) {
+							if (fullytrained == false) {
+								mRats.at(j).TrainShieldbearer(mShieldbearerLevel);
+								fulltraincheck++;
+								mMoney = mMoney - mShieldbearerLevel;
+
+								if (fulltraincheck == trainingnum) {
+									fullytrained = true;
+								}
 							}
-						}
 
+						}
 					}
 				}
 			}
-		}
 
-		system("cls");
+			system("cls");
+		}
 	}
 };
 
@@ -586,10 +595,21 @@ bool Homebase::getEnd() {
 }
 
 void Homebase::eat() {
-	mFood = mFood - mRats.size();
-	std::cout << "Your rats need " << mRats.size() << " units of food to eat.\n";
-	if (mFood < 0) {
-		mFood = 0;
+	if (mRats.size() > mFood) {
+		starvation--;
+		std::cout << "Rats are starving! Get " << mRats.size() << " food within " << starvation << " weeks or lose the game!\n";
+		if (starvation <= 0) {
+			gameEnd = true;
+			std::cout << "Your rats starved to death!\n GAME OVER!!!\n";
+		}
+	}
+	else {
+		starvation = 4;
+		mFood = mFood - mRats.size();
+		std::cout << "Your rats ate " << mRats.size() << " units of food.\n";
+		if (mFood < 0) {
+			mFood = 0;
+		}
 	}
 }
 
@@ -619,16 +639,16 @@ int Homebase::inputCheck(int num) {
 
 	std::string input;
 
-	std::cin >> input;
+	
 	size_t intSize;
-	while (true) {
+	bool check = true;
+	while (check) {
 		try {
-
+			std::cin >> input;
 			int choice = std::stoi(input, &intSize);
 
 			if (intSize != input.length()) {
 				throw std::invalid_argument("Improper characters");
-				return false;
 			}
 
 			if (choice <= 0 || choice > num) {
@@ -641,14 +661,10 @@ int Homebase::inputCheck(int num) {
 
 		catch (const std::invalid_argument&) {
 			std::cout << "Invalid input. Please enter an integer.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 
 		catch (const std::out_of_range&) {
 			std::cout << "Invalid integer. Please consult your options.\n";
-			std::cin >> input;
-			int choice = std::stoi(input, &intSize);
 		}
 	}
 }
@@ -715,3 +731,121 @@ void Homebase::CountRats() {
 	std::cout << "You have " << warriornum << " warriors which are level " << mWarriorLevel << "\n";
 	std::cout << "You have " << shieldnum << " shieldbearers which are level " << mShieldbearerLevel << "\n";
 }
+
+void Homebase::ReturnFromDungeon() {
+	std::cout << "You return from the dungeons.\n";
+	for (int i = 0; i < mCurrDungeon->getLoot().size(); i++) {
+		if (mCurrDungeon->getLoot().at(i) == CROWN) {
+			std::cout << "You have slayed the dragon! Your rats are free from the dungeon!\n YOU WIN!!!\n";
+			gameEnd = true;
+		}
+	}
+
+	mFood = mFood + mCurrDungeon->getFood();
+	mMoney = mMoney + mCurrDungeon->getGold();
+	
+	for (int i = 0; i < mCurrDungeon->getParty().size(); i++) {
+		mRats.push_back(mCurrDungeon->getParty().at(i));
+	}
+
+	mCurrDungeon->getParty().clear();
+	eat();
+	ageUp();
+}
+
+void Homebase::Save() {
+
+};
+
+void Homebase::Load() {
+	std::cout << "1. New game.\n";
+	std::cout << "2. Load game.\n";
+	int choice = inputCheck(2);
+
+	if (choice == 2) {
+		std::ifstream save("savedata.txt");
+
+		if (!save.is_open()) {
+			std::cout << "No file found.\n";
+			return;
+		}
+		else {
+
+			mRats.clear();
+
+			std::string line;
+
+			std::getline(save, line);
+			int food = stoi(line);
+			mFood = food;
+
+			std::getline(save, line);
+			int money = stoi(line);
+			mMoney = money;
+
+			std::getline(save, line);
+			int archerlvl = stoi(line);
+			mArcherLevel = archerlvl;
+
+			std::getline(save, line);
+			int throwerlvl = stoi(line);
+			mFlamethrowerLevel = throwerlvl;
+
+			std::getline(save, line);
+			int warriorlvl = stoi(line);
+			mWarriorLevel = warriorlvl;
+
+			std::getline(save, line);
+			int shieldlvl = stoi(line);
+			mShieldbearerLevel = shieldlvl;
+
+			std::getline(save, line);
+			int totalrats = stoi(line);
+
+			std::getline(save, line);
+			int totalarchers = stoi(line);
+
+			std::getline(save, line);
+			int totalthrowers = stoi(line);
+
+			std::getline(save, line);
+			int totalwarriors = stoi(line);
+
+			std::getline(save, line);
+			int totalshields = stoi(line);
+
+			std::getline(save, line);
+			int totalbabies = stoi(line);
+
+			std::getline(save, line);
+			int totalpreggers = stoi(line);
+
+			for (int i = 0; i < totalrats; i++) {
+				mRats.push_back(Rat());
+			}
+
+			int index = 0;
+
+			while (index < totalarchers) {
+				mRats.at(index).TrainArcher(mArcherLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers) {
+				mRats.at(index).TrainFlamethrower(mFlamethrowerLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers + totalwarriors) {
+				mRats.at(index).TrainWarrior(mWarriorLevel);
+				index++;
+			}
+
+			while (index < totalarchers + totalthrowers + totalwarriors + totalshields) {
+				mRats.at(index).TrainShieldbearer(mShieldbearerLevel);
+				index++;
+			}
+		}
+	}
+};
+

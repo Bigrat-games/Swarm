@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <iostream>
 
 
 
@@ -13,6 +14,7 @@ class Rat
 	bool baby;
 	int pregTimer;
 	int babyTimer;
+	bool mDead;
 
 public:
 
@@ -25,6 +27,7 @@ public:
 		baby = bab;
 		pregTimer = 0;
 		babyTimer = babytimer;
+		mDead = false;
 	};
 
 	int getSpeed();
@@ -62,5 +65,7 @@ public:
 	void TrainShieldbearer(int level);
 
 	void TakeDamage(int damage);
+
+	bool getDead();
 };
 

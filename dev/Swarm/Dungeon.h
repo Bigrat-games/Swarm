@@ -67,6 +67,10 @@ class Dungeon
 	std::string mType;
 
 	std::vector<Loot> collectedLoot;
+
+	int totalfood;
+
+	int totalgold;
 	
 
 public:
@@ -133,5 +137,17 @@ public:
 	void GenerateBoss(Room* room);
 
 	void CountLoot(std::vector<Loot> thegoods);
+
+	void Continue();
+
+	void DisplayEnemies(Room* room);
+
+	int getFood();
+
+	int getGold();
+
+	void nextFloor();
+
+	std::vector<Loot> getLoot();
 };
 

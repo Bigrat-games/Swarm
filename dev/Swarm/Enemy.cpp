@@ -26,8 +26,10 @@ bool Enemy::getDead() {
 
 void Enemy::takeDamage(int dmg) {
 	mHealth = mHealth - dmg;
+	std::cout << mName << " took " << dmg << " damage!\n";
 	if (mHealth <= 0) {
 		mDead = true;
+		std::cout << mName << " is dead!\n";
 	}
 }
 

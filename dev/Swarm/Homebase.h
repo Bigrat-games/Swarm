@@ -1,6 +1,7 @@
 #pragma once
 #include "Dungeon.h"
 #include <cstdlib>
+#include <fstream>
 class Homebase
 {
 	int mFood;
@@ -12,6 +13,7 @@ class Homebase
 	int mFlamethrowerLevel;
 	int mShieldbearerLevel;
 	bool gameEnd;
+	int starvation;
 
 public:
 
@@ -26,6 +28,7 @@ public:
 		mArcherLevel = 1;
 		mFlamethrowerLevel = 1;
 		mShieldbearerLevel = 1;
+		starvation = 4;
 
 		gameEnd = false;
 	}
@@ -60,8 +63,12 @@ public:
 
 	void Heal();
 
+	void Save();
+
+	void Load();
+
 	void CountRats();
 
-
+	void ReturnFromDungeon();
 };
 
